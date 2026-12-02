@@ -1,0 +1,2 @@
+event_id,location,country,event_type,emergency_mapping_id,product_type,observation_date,observation_time_utc,post_event_sensor,post_event_resolution_m,pre_event_sensor,pre_event_date,extraction_method,observed_feature_count,event_start_date,event_end_date,date_status
+LOKOJA_FLOOD_2018,Lokoja,Kogi State Nigeria,Riverine flood,EMSR314,Delineation,2018-09-20,05:25,COSMO-SkyMed,5,Sentinel-2,2018-01-23,Semi-automatic extraction,1509,,,Observation date confirmed; flood onset/end unconfirmed
