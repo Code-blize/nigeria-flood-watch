@@ -2,7 +2,6 @@ from pathlib import Path
 import json
 import pandas as pd
 import rasterio
-from rasterio.vsi import vsi_path
 from eccodes import codes_grib_new_from_file, codes_get, codes_release
 
 base = Path("data/processed/flood_evidence")
@@ -21,7 +20,7 @@ for _, row in metadata.iterrows():
         archive, member = location.split("!/", 1)
         if not archive.lower().endswith(".zip"):
             continue
-        raster_path = vsi_path(f"/vsizip/{archive}/{member}")
+        raster_path = f"/vsizip/{Path(archive).resolve()}/{member}"
     else:
         raster_path = location
 
