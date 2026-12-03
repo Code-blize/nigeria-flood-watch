@@ -1,0 +1,10 @@
+file,centre,subCentre,edition,class,stream,type,expver,dataType,generatingProcessIdentifier,productDefinitionTemplateNumber,localDefinitionNumber,experimentVersionNumber,productionStatusOfProcessedData,typeOfProcessedData,shortName,name,units
+data/raw/glofas/multiyear/2015/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/multiyear/2016/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/multiyear/2017/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/multiyear/2018/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/multiyear/2019/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/multiyear/2020/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/september_2018/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/api_validation/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
+data/raw/glofas/extracted/data.grib,ecmf,0,2,gf,rfsd,sfo,0001,sfo,41,72,44,0001,0,an,avg_dis,Time-mean discharge from rivers or streams,m**3 s**-1
