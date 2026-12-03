@@ -1,0 +1,13 @@
+item,related_source,status,required_action,impact
+Sentinel-1 acquisition date,Sentinel-1 2018 samples,Unknown,Recover original scene metadata,Event timing cannot be confirmed
+Sentinel-1 band descriptions,Sentinel-1 2018 samples,Unknown,Inspect original product metadata,Band interpretation remains uncertain
+CHIRPS rainfall units,CHIRPS September 2018,Unverified,Verify product documentation,Rainfall values cannot yet be interpreted confidently
+CHIRPS monthly aggregation,CHIRPS September 2018,Unverified,Verify temporal aggregation,Monthly rainfall interpretation remains provisional
+2018 flood onset and end dates,EMSR314 event,Unknown,Find independent event documentation,Exact event duration cannot be established
+GloFAS product version,GloFAS 2015-2020,Unverified,Recover original product documentation,Product provenance incomplete
+GloFAS download URL,GloFAS 2015-2020,Not recorded,Recover original download or API reference,Source traceability incomplete
+River gauge observations,Lokoja flood event,Not identified,Search for verified gauge observations,No independent observed discharge comparison
+EMSR314 licence,EMSR314 vector package,Not verified,Check official Copernicus terms,Redistribution conditions unknown
+Leeds dataset licence,Leeds DFO dataset,Not verified,Check official repository terms,Redistribution conditions unknown
+DFO observation validity mask,Leeds 2012 raster,Unavailable in supplied raster,Seek separate validity mask or document limitation,Dry and unobserved pixels cannot be distinguished
+Sentinel-1 recovered file relationship,Sentinel-1 samples,Unverified,Compare checksums and pixel values,Possible duplicate or altered copy
