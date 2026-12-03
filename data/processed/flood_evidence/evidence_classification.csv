@@ -1,0 +1,25 @@
+source_name,classification,event_association,notes
+EMSR314_observed_event_a,Observed flood evidence,2018,Riverine flood polygons; 1509 features
+EMSR314_COSMO_SkyMed,Satellite imagery,2018,Post-event acquisition 2018-09-20 05:25 UTC
+EMSR314_Sentinel2,Satellite imagery,2018,Pre-event acquisition 2018-01-23 09:53 UTC
+Sentinel1_Lokoja_sample,Satellite imagery,2018_unverified,Exact acquisition date pending
+CHIRPS_September_2018,Rainfall evidence,2018-09,Monthly rainfall raster
+GloFAS_September_2018,Modelled discharge,2018-09,Temporal coverage requires verification
+GloFAS_2015_2020,Modelled discharge,2015-2020,Annual archives; individual coverage requires verification
+Leeds_DFO_Lokoja,Observed flood evidence,2012,DFO-derived historical flood raster
+Leeds_CaMa_Flood,Modelled flood hazard,2012_validation_dataset,25y and 100y scenarios
+Leeds_CIMA_UNEP,Modelled flood hazard,2012_validation_dataset,25y and 100y scenarios
+Leeds_ECMWF,Modelled flood hazard,2012_validation_dataset,25y and 100y scenarios
+Leeds_GLOFRIS,Modelled flood hazard,2012_validation_dataset,25y and 100y scenarios
+Leeds_JRC,Modelled flood hazard,2012_validation_dataset,25y and 100y scenarios
+Leeds_SSBN,Modelled flood hazard,2012_validation_dataset,20y and 100y outputs
+Leeds_Aggregated_Lokoja,Modelled flood hazard,2012_validation_dataset,Aggregated agreement among six models
+Leeds_Analysis_Area,Supporting geographical data,2012_validation_dataset,Leeds comparison boundary
+EMSR314_AOI,Supporting geographical data,2018,Emergency mapping boundary
+EMSR314_Hydrography,Supporting geographical data,2018,Waterway polygons and lines
+EMSR314_Built_Up,Supporting geographical data,2018,Built-up area polygons
+EMSR314_Transportation,Supporting geographical data,2018,Road and transport features
+EMSR314_Facilities,Supporting geographical data,2018,Facility locations
+EMSR314_Image_Footprint,Supporting geographical data,2018,Satellite image footprint
+SRTM_NASADEM,Supporting geographical data,Event-unspecified,Terrain elevation and derivatives
+OSM_Roads_Sample,Supporting geographical data,Event-unspecified,OpenStreetMap road sample
