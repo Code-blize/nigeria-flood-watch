@@ -238,7 +238,7 @@ def build_event_catalogue(inventory, event_2018):
                 "as flood onset; end date remains unknown."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": "2018-09-20T05:25:00+00:00",
+            "observation_time_or_period": "2018-09-20T05:25:00+00:00",
             "observation_time_confidence": "high",
             "source_datasets": (
                 "EMSR314_observed_event_a; EMSR314_COSMO_SkyMed; "
@@ -307,7 +307,7 @@ def build_event_catalogue(inventory, event_2018):
                 "and no per-pixel observation dates."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": "2012-09-15 to 2012-10-29 (broad period)",
+            "observation_time_or_period": "2012-09-15 to 2012-10-29 (broad period)",
             "observation_time_confidence": "low",
             "source_datasets": "Leeds_DFO_Lokoja",
             "official_reported_mapped_area_km2": "not reported",
@@ -375,12 +375,12 @@ def build_event_catalogue(inventory, event_2018):
                 "assessment dates, not satellite acquisition timestamps."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": (
+            "observation_time_or_period": (
                 "No georeferenced satellite observation identified in the "
                 "current project inventory."
             ),
             "observation_time_confidence": "low",
-            "report_assessment_dates_utc": (
+            "report_assessment_dates": (
                 "2022-09-25 (NEMA on-the-spot assessment); "
                 "2022-09-30 (KONGONET planning meeting); "
                 "2022-10-03 onward (KONGONET community assessment visits)"
@@ -448,12 +448,12 @@ def build_event_catalogue(inventory, event_2018):
                 "assessment/report dates, not event onset/end dates."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": (
+            "observation_time_or_period": (
                 "No georeferenced satellite acquisition/observation time "
                 "identified for this documentary record."
             ),
             "observation_time_confidence": "low",
-            "report_assessment_dates_utc": (
+            "report_assessment_dates": (
                 "2024-09-04 to 2024-09-08 (IOM/DTM field assessment); "
                 "2024-09-17 (IOM report date)"
             ),
@@ -515,12 +515,12 @@ def build_event_catalogue(inventory, event_2018):
                 "establishes incident onset or end."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": (
+            "observation_time_or_period": (
                 "No georeferenced satellite acquisition/observation time "
                 "identified for this documentary record."
             ),
             "observation_time_confidence": "low",
-            "report_assessment_dates_utc": (
+            "report_assessment_dates": (
                 "2025-09-25 (IOM/DTM snapshot date); "
                 "2025-09-27 (Joint Rapid Assessment/report date)"
             ),
@@ -573,7 +573,7 @@ def build_event_catalogue(inventory, event_2018):
         row.setdefault("reported_event_period", "unknown")
         row.setdefault("reported_impact", "not specified")
         row.setdefault("wet_pixel_count", "not applicable")
-        row.setdefault("report_assessment_dates_utc", "not recorded")
+        row.setdefault("report_assessment_dates", "not recorded")
         row.setdefault("copernicus_activation_time_utc", "not applicable")
         row.setdefault("official_reported_mapped_area_ha", "not available")
 
@@ -584,7 +584,7 @@ def build_event_catalogue(inventory, event_2018):
     rows[0]["copernicus_activation_time_utc"] = (
         "2018-09-18T21:27:00+00:00"
     )
-    rows[0]["report_assessment_dates_utc"] = (
+    rows[0]["report_assessment_dates"] = (
         "2018-09-18T21:27:00+00:00 (Copernicus EMS activation time)"
     )
     rows[0]["official_reported_mapped_area_ha"] = "15466.6"
@@ -629,10 +629,10 @@ def build_event_catalogue(inventory, event_2018):
         "with 56 affected individuals in 10 households. The field-assessment "
         "period and report date are not event onset/end dates."
     )
-    rows[3]["observation_dates_utc"] = (
+    rows[3]["observation_time_or_period"] = (
         "No georeferenced satellite acquisition/observation time identified."
     )
-    rows[3]["report_assessment_dates_utc"] = (
+    rows[3]["report_assessment_dates"] = (
         "2024-09-04 to 2024-09-08 (IOM/DTM field assessment); "
         "2024-09-17 (IOM report date)"
     )
@@ -678,10 +678,10 @@ def build_event_catalogue(inventory, event_2018):
         "affecting a community in the wards of Oworo, Lokoja LGA; these dates "
         "do not identify the precise incident onset."
     )
-    rows[4]["observation_dates_utc"] = (
+    rows[4]["observation_time_or_period"] = (
         "No georeferenced satellite acquisition/observation time identified."
     )
-    rows[4]["report_assessment_dates_utc"] = (
+    rows[4]["report_assessment_dates"] = (
         "2025-09-25 (IOM/DTM snapshot date); "
         "2025-09-27 (Joint Rapid Assessment/report date)"
     )
@@ -711,7 +711,7 @@ def validate_event_records(rows):
         "event_start_date_utc",
         "event_end_date_utc",
         "event_date_precision",
-        "observation_dates_utc",
+        "observation_time_or_period",
         "source_datasets",
         "official_reported_mapped_area_km2",
         "local_computed_area_km2",
@@ -822,7 +822,7 @@ def build_model_scenario_register(classification_map, association_map):
                 "source_name": source_name,
                 "model_or_product": model_name,
                 "return_period_years": period,
-                "associated_study": "LOKOJA_FLOOD_2012_VALIDATION",
+                "study_context": "University of Leeds Lokoja flood-model comparison study; scenario context only, not an observed event association.",
                 "evidence_class": "Modelled flood hazard",
                 "is_observed_event": "no",
                 "eligible_as_observed_flood_label": "no",
