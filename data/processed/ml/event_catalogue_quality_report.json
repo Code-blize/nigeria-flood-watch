@@ -27,7 +27,8 @@
     "status": "Area of value-1 pixels after nearest-neighbour reprojection to EPSG:32632. Zero and masked pixels are excluded and are not treated as confirmed dry observations.",
     "wet_pixel_count": 158984,
     "projected_wet_pixel_count": 159098,
-    "wet_pixel_area_km2": 1347.6526
+    "wet_pixel_area_km2": 1347.6526,
+    "area_scope": "Entire source DFO raster extent; not clipped to Lokoja LGA or a smaller event AOI."
   },
   "confidence_fields": [
     "event_existence_confidence",
