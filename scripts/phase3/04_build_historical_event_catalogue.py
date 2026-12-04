@@ -138,7 +138,7 @@ def measure_2018_polygon_extent(expected_count):
         )
 
     projected = polygons.to_crs(PROJECTED_CRS)
-    union_geometry = projected.geometry.unary_union
+    union_geometry = projected.geometry.union_all()
     union_area_km2 = float(union_geometry.area / 1_000_000)
 
     return {
@@ -256,6 +256,10 @@ def build_event_catalogue(inventory, event_2018):
                 if extent_2018["union_area_km2"] is not None
                 else "not calculated"
             ),
+            "mapped_area_scope": (
+                "Union of all mapped flood polygons in EMSR314 AOI 02; "
+                "projected to EPSG:32632."
+            ),
             "mapped_area_method": (
                 "Copernicus reports 15,466.6 ha (154.666 km2 by unit "
                 "conversion; approximately 154 km2 as rounded in the "
@@ -326,11 +330,16 @@ def build_event_catalogue(inventory, event_2018):
                 if extent_2012["wet_pixel_area_km2"] is not None
                 else "not calculated"
             ),
+            "mapped_area_scope": (
+                "Entire source DFO raster extent; not clipped to Lokoja LGA, "
+                "ward boundaries or a smaller event AOI."
+            ),
             "mapped_area_method": (
-                "Local calculation of value-1 wet-coded pixels only, "
-                "nearest-neighbour reprojected to EPSG:32632. It is not a "
-                "complete assessed flood extent because zero/masked pixels "
-                "cannot be confirmed dry."
+                "Local calculation of value-1 wet-coded pixels across the "
+                "entire source raster, nearest-neighbour reprojected to "
+                "EPSG:32632. The raster was not clipped to Lokoja LGA. "
+                "This is not a complete assessed flood extent because "
+                "zero/masked pixels cannot be confirmed dry."
             ),
             "mapped_feature_count": (
                 str(extent_2012["wet_pixel_count"])
@@ -402,6 +411,7 @@ def build_event_catalogue(inventory, event_2018):
             "local_source_files": "none; external documentary evidence only",
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
+            "mapped_area_scope": "no georeferenced mapped extent available",
             "mapped_area_method": (
                 "No georeferenced flood polygon/raster for this episode is "
                 "present in the local project inventory."
@@ -472,6 +482,7 @@ def build_event_catalogue(inventory, event_2018):
             "local_source_files": "none; external documentary evidence only",
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
+            "mapped_area_scope": "no georeferenced mapped extent available",
             "mapped_area_method": (
                 "IOM report identifies affected LGAs, ward and settlement "
                 "and affected population, but does not provide a flood "
@@ -540,6 +551,7 @@ def build_event_catalogue(inventory, event_2018):
             "local_source_files": "none; external documentary evidence only",
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
+            "mapped_area_scope": "no georeferenced mapped extent available",
             "mapped_area_method": (
                 "Report describes affected people, houses and farmland; "
                 "no georeferenced flood inundation footprint is supplied."
@@ -729,6 +741,7 @@ def validate_event_records(rows):
         "local_source_files",
         "official_reported_mapped_area_km2",
         "local_computed_area_km2",
+        "mapped_area_scope",
         "mapped_area_method",
         "source_mapping_method",
         "spatial_coverage",
@@ -888,7 +901,13 @@ def main():
         "model_scenario_records": len(scenarios),
         "methodology_file": "docs/HISTORICAL_EVENT_CATALOGUE_METHODOLOGY.md",
         "2018_polygon_extent": extent_2018,
-        "2012_dfo_wet_pixel_extent": extent_2012,
+        "2012_dfo_wet_pixel_extent": {
+            **extent_2012,
+            "area_scope": (
+                "Entire source DFO raster extent; not clipped to Lokoja LGA "
+                "or a smaller event AOI."
+            ),
+        },
         "confidence_fields": [
             "event_existence_confidence",
             "mapped_extent_confidence",
