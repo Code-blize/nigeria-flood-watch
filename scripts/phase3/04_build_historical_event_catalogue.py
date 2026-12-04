@@ -244,6 +244,12 @@ def build_event_catalogue(inventory, event_2018):
                 "EMSR314_observed_event_a; EMSR314_COSMO_SkyMed; "
                 "EMSR314_Sentinel2; EMSR314_Image_Footprint"
             ),
+            "local_source_files": (
+                "data/raw/EMSR314_02_extracted/"
+                "EMSR314_02LOKOJA_DEL_v1_observed_event_a.shp; "
+                "data/raw/EMSR314_02_extracted/"
+                "EMSR314_02LOKOJA_DEL_v1_source.dbf"
+            ),
             "official_reported_mapped_area_km2": "154.666 (converted from 15,466.6 ha)",
             "local_computed_area_km2": (
                 str(extent_2018["union_area_km2"])
@@ -310,6 +316,10 @@ def build_event_catalogue(inventory, event_2018):
             "observation_time_or_period": "2012-09-15 to 2012-10-29 (broad period)",
             "observation_time_confidence": "low",
             "source_datasets": "Leeds_DFO_Lokoja",
+            "local_source_files": (
+                "data/raw/leeds/extracted/Observed_Flooding/"
+                "Lokoja_DFO_Observed_Flooding.tif"
+            ),
             "official_reported_mapped_area_km2": "not reported",
             "local_computed_area_km2": (
                 str(extent_2012["wet_pixel_area_km2"])
@@ -336,7 +346,7 @@ def build_event_catalogue(inventory, event_2018):
                 "University of Leeds validation dataset."
             ),
             "event_existence_confidence": "moderate",
-            "mapped_extent_confidence": "moderate for wet-coded pixels only",
+            "mapped_extent_confidence": "moderate",
             "event_timing_confidence": "low",
             "target_72h_suitability": "not suitable for exact 72-hour labels",
             "permitted_use": (
@@ -389,6 +399,7 @@ def build_event_catalogue(inventory, event_2018):
                 "KONGONET flood impact rapid assessment; "
                 "NEMA Lokoja on-the-spot assessment (25 September 2022)"
             ),
+            "local_source_files": "none; external documentary evidence only",
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
             "mapped_area_method": (
@@ -458,6 +469,7 @@ def build_event_catalogue(inventory, event_2018):
                 "2024-09-17 (IOM report date)"
             ),
             "source_datasets": "IOM/DTM Flood Situation Report — Kogi State (17 September 2024)",
+            "local_source_files": "none; external documentary evidence only",
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
             "mapped_area_method": (
@@ -525,6 +537,7 @@ def build_event_catalogue(inventory, event_2018):
                 "2025-09-27 (Joint Rapid Assessment/report date)"
             ),
             "source_datasets": "IOM/DTM Nigeria Joint Flood Situation Report — Kogi State",
+            "local_source_files": "none; external documentary evidence only",
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
             "mapped_area_method": (
@@ -713,6 +726,7 @@ def validate_event_records(rows):
         "event_date_precision",
         "observation_time_or_period",
         "source_datasets",
+        "local_source_files",
         "official_reported_mapped_area_km2",
         "local_computed_area_km2",
         "mapped_area_method",
