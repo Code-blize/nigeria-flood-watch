@@ -1,14 +1,4 @@
 {
-  "target_name": "flood_presence_at_72h",
-  "forecast_horizon_hours": 72,
-  "target_definition": "Flood presence in a grid cell at one forecast-valid instant exactly 72 hours after prediction issue time. Existing flooding counts. This is not new flood onset and not any-time flooding during the 72-hour interval.",
-  "2018": {
-    "observation_time_utc": "2018-09-20T05:25:00+00:00",
-    "hypothetical_issue_time_utc": "2018-09-17T05:25:00+00:00",
-    "interpretation": "The dated post-event image can anchor one candidate target snapshot, but does not establish flood onset or duration.",
-    "label_feasibility": "Potential positives only. Confirmed negatives require a valid assessed-area mask at the same observation time.",
-    "warning": "The issue time is back-calculated and hypothetical. Predictor data must be proven available by that time."
-  },
   "2012": {
     "observation_period_start": "2012-09-15",
     "observation_period_end": "2012-10-29",
@@ -16,9 +6,29 @@
     "label_feasibility": "Cannot support an exact forecast-valid-time label with the current temporal metadata.",
     "negative_label_warning": "Zero values cannot be separated into dry and unobserved/no-data."
   },
+  "2018": {
+    "observation_time_utc": "2018-09-20T05:25:00+00:00",
+    "hypothetical_issue_time_utc": "2018-09-17T05:25:00+00:00",
+    "interpretation": "All 1,509 mapped flood polygons reference dmg_src_id = 2, which the EMSR314 source table identifies as COSMO-SkyMed. The image acquisition time anchors one candidate target snapshot, but does not establish flood onset or duration.",
+    "label_feasibility": "Potential positives only. Confirmed negatives require a valid assessed-area mask at the same observation time.",
+    "warning": "The issue time is back-calculated and hypothetical. Predictor data must be proven available by that time. The polygon-to-image source link is verified for all 1,509 polygons.",
+    "polygon_source_link": {
+      "feature_count": 1509,
+      "source_id_field": "dmg_src_id",
+      "source_id_counts": {
+        "2": 1509
+      },
+      "source_id": "2",
+      "source_name": "COSMO-SkyMed",
+      "status": "Verified: all 1509 flood polygons reference source ID 2, mapped to COSMO-SkyMed in the EMSR314 source table."
+    }
+  },
+  "target_name": "flood_presence_at_72h",
+  "forecast_horizon_hours": 72,
+  "target_definition": "Flood presence in a grid cell at one forecast-valid instant exactly 72 hours after prediction issue time. Existing flooding counts. This is not new flood onset and not any-time flooding during the 72-hour interval.",
   "label_states": {
-    "1": "Observed flooded at the forecast-valid time.",
     "0": "Observed and assessed-not-flooded at the forecast-valid time.",
+    "1": "Observed flooded at the forecast-valid time.",
     "unknown": "No suitable observation, timing or coverage."
   },
   "provisional_spatial_rules": {
