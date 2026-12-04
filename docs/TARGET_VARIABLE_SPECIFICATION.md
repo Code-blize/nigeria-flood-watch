@@ -63,7 +63,7 @@ Keep confidence in event existence, mapped extent and event timing separate.
 - Flood onset/end: unknown.
 - Map production/publication dates: unknown.
 
-This may provide one set of positive candidates after checking the polygon-to-image relationship. It does not provide confirmed negatives yet. The back-calculated issue time is not evidence that a forecast was actually issued then.
+The observed flood layer records `dmg_src_id = 2` for all 1,509 polygons. The EMSR314 source table maps `src_id = 2` to the COSMO-SkyMed post-event image acquired at the time above. This verifies the polygon-to-image source link. The image-footprint layer also contains a `Not Analysed - No data` feature for source ID 2; this is not a complete assessed-not-flooded mask. The polygons may provide positive candidates at this single observation time, but confirmed negatives are still unavailable. The back-calculated issue time is not evidence that a forecast was actually issued then.
 
 ### LOKOJA_FLOOD_2012_VALIDATION
 
