@@ -88,31 +88,33 @@ A high-confidence event existence score does not imply a high-confidence boundar
 
 ## 5. Current catalogue interpretation
 
-The catalogue builder currently assembles:
+The Task 3 builder creates five event records and two separate evidence registers.
 
-- **2018:** local EMSR314 observed flood delineation. All 1,509 local flood polygons have dmg_src_id=2, linked by the EMSR314 source table to the COSMO-SkyMed acquisition at 20 September 2018, 05:25 UTC. The Copernicus event reference time is 18 September 2018, 17:00 UTC; it is not treated as confirmed onset. Copernicus reports 15,466.6 ha for the Lokoja delineation area. The local polygon-union area is calculated separately.
-- **2012:** local Leeds/DFO-derived observed-flood raster. Only the broad imagery period is known; individual pixel observation dates are unavailable. Value-1 wet-coded pixels can be measured, but zero/masked pixels do not establish dry conditions.
-- **2022:** NEMA and KONGONET documentary evidence describes river overflow and flood impacts in Lokoja. The KONGONET report places river overflow on 24 September 2022. No georeferenced 2022 inundation layer is currently in the project inventory.
-- **2024:** an IOM Kogi flood situation report and NEMA reporting document flood response and high river conditions involving Lokoja. The September report and October response are stored as report/assessment dates, not assumed to be one continuous episode or exact event onset/end.
-- **2025:** IOM/DTM documents a flash-flood incident affecting a community in Oworo Ward, Lokoja LGA. It remains a separate flash-flood candidate and has no local georeferenced extent in the project inventory.
+### Observed flood evidence
 
-The current local evidence therefore does not yet provide a multi-event, time-aligned, fully assessed dataset for the 72-hour target.
+- **2018 — EMSR314:** local observed flood delineation. All 1,509 local flood polygons have `dmg_src_id=2`, linked by the EMSR314 source table to the COSMO-SkyMed image acquired on 20 September 2018 at 05:25 UTC. Copernicus reports that the Niger and Benue overflowed after heavy rain on 17 September 2018. EMSR314 activation occurred on 18 September 2018 at 21:27 UTC; activation is not treated as the flood onset. The flood end date remains unknown. Copernicus reports 15,466.6 ha (about 154 km²) for the Lokoja delineation; the local polygon-union area is calculated separately.
+- **2012 — Leeds/DFO:** local observed-flood raster. Only the broad imagery period 15 September–29 October 2012 is known; individual pixel observation dates are unavailable. The script measures value-1 wet-coded pixels only. Zero/masked pixels do not establish dry conditions.
+
+### Documentary event candidates
+
+- **2022:** NEMA and KONGONET reports document flooding around Lokoja. KONGONET reports the Niger and Benue overflowing on the night of 24 September 2022; its planning and community assessment dates are recorded separately. No georeferenced 2022 inundation layer is currently in the project inventory.
+- **2024:** the IOM/DTM assessment records 56 affected people in 10 households at Ajara Quartees, Lokoja E Ward. Field assessment took place 4–8 September 2024 and the report is dated 17 September. These are assessment/report dates, not flood onset or satellite observation dates. No local georeferenced inundation layer is available.
+- **2025:** IOM/DTM documents a flash-flood incident affecting a community in the wards of Oworo, Lokoja LGA. The 25 September snapshot and 27 September report/assessment dates do not establish incident onset. No local georeferenced inundation layer is available. Keep this flash-flood candidate separate from riverine events.
+
+The October 2024 NEMA response update is stored in `documentary_reference_register.csv`, not counted as a separate event. Its relationship to the September IOM assessment is unresolved.
+
+### Separate registers
+
+- `historical_flood_event_catalogue.csv`: two locally held observed-flood records and three documentary event candidates.
+- `documentary_reference_register.csv`: supporting report references that are not confirmed separate events.
+- `model_scenario_evidence_register.csv`: modelled return-period products, explicitly not observed flood events or labels.
+- `event_catalogue_quality_report.json`: record counts, geospatial area calculations, and remaining evidence gaps.
+
+The current project still lacks a multi-event, time-aligned, fully assessed geospatial dataset for the 72-hour target.
 
 ## 6. Modelled scenario register
 
 The following Leeds model outputs are stored separately:
-
-- CaMa-Flood: 25-year and 100-year scenarios.
-- CIMA-UNEP: 25-year and 100-year scenarios.
-- ECMWF: 25-year and 100-year scenarios.
-- GLOFRIS: 25-year and 100-year scenarios.
-- JRC: 25-year and 100-year scenarios.
-- SSBN: local files labelled 20-year and 100-year; retain the 20-year qualification.
-- Aggregated agreement across six models: 25-year product.
-
-These scenarios are not observed flood events and must never be used as observed labels for flood_presence_at_72h.
-
-## 7. Validation and future evidence needs
 
 Before using any event for training or event-level holdout evaluation, obtain:
 
@@ -128,11 +130,10 @@ Until those conditions are met, candidate event records are for planning and con
 
 - Copernicus EMSR314 activation: https://mapping.emergency.copernicus.eu/activations/EMSR314/
 - Copernicus EMS article on the Nigeria 2018 flood activation and Lokoja mapped area: https://mapping.emergency.copernicus.eu/news/copernicus-ems-monitors-floods-in-nigeria/
-- European data catalogue record for EMSR314, including event reference time: https://data.europa.eu/data/datasets/7f90da76-474c-4fcd-819b-57753dca264c
+- European data catalogue record for EMSR314 activation metadata: https://data.europa.eu/data/datasets/7f90da76-474c-4fcd-819b-57753dca264c
 - University of Leeds Lokoja observed-flood/model validation dataset: https://doi.org/10.5518/340
 - NEMA Lokoja assessment, 25 September 2022: https://nema.gov.ng/nema-abuja-operations-office-carries-out-the-on-the-spot-assessment-of-flood-affected-areas-around-lokoja-kogi-state/
 - KONGONET 2022 Kogi flood impact assessment: https://www.recefnigeria.org/docs/Report%20of%20KONGONET%20Flood%20assessment.pdf
 - IOM Kogi State flood situation report (September 2024), distributed through the Logistics Cluster: https://logcluster.org/en/documents/nigeria-flood-situation-report-kogi-state-18-september-2024
 - NEMA 2024 flood response update involving Lokoja, 21 October 2024: https://nema.gov.ng/kogi-state-government-has-appreciated-the-prompt-response-of-the-national-emergency-management-agency-nema-to-the-flood-situation-in-the-state/
-- NEMA 2024 national situation report: https://nema.gov.ng/wp-content/uploads/2024/10/SitRep-No-4-221024.pdf
 - IOM/DTM Kogi State joint flood situation report, 27 September 2025: https://dtm.iom.int/reports/nigeria-joint-flood-situation-report-kogi-state-27-september-2025
