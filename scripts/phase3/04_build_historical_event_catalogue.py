@@ -381,11 +381,13 @@ def build_event_catalogue(inventory, event_2018):
             ),
             "observation_time_confidence": "low",
             "report_assessment_dates_utc": (
+                "2022-09-25 (NEMA on-the-spot assessment); "
                 "2022-09-30 (KONGONET planning meeting); "
                 "2022-10-03 onward (KONGONET community assessment visits)"
             ),
             "source_datasets": (
-                "KONGONET flood impact rapid assessment across nine Kogi LGAs"
+                "KONGONET flood impact rapid assessment; "
+                "NEMA Lokoja on-the-spot assessment (25 September 2022)"
             ),
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
@@ -419,7 +421,8 @@ def build_event_catalogue(inventory, event_2018):
                 "the current project inventory."
             ),
             "source_references": (
-                "https://www.recefnigeria.org/docs/Report%20of%20KONGONET%20Flood%20assessment.pdf"
+                "https://www.recefnigeria.org/docs/Report%20of%20KONGONET%20Flood%20assessment.pdf; "
+                "https://nema.gov.ng/nema-abuja-operations-office-carries-out-on-the-spot-assessment-of-flood-affected-areas-around-lokoja-kogi-state/"
             ),
         },
         {
@@ -695,7 +698,7 @@ def build_event_catalogue(inventory, event_2018):
         "576 individuals were displaced. Up to 10 hectares of farmland "
         "were reported submerged."
     )
-    rows[4]["event_timing_confidence"] = "moderate"
+    rows[4]["event_timing_confidence"] = "low"
 
     return rows, extent_2018, extent_2012
 
