@@ -116,6 +116,18 @@ The current project still lacks a multi-event, time-aligned, fully assessed geos
 
 The following Leeds model outputs are stored separately:
 
+- CaMa-Flood: 25-year and 100-year scenarios.
+- CIMA-UNEP: 25-year and 100-year scenarios.
+- ECMWF: 25-year and 100-year scenarios.
+- GLOFRIS: 25-year and 100-year scenarios.
+- JRC: 25-year and 100-year scenarios.
+- SSBN: local files labelled 20-year and 100-year; retain the 20-year qualification.
+- Aggregated agreement across six models: 25-year product.
+
+These scenarios are not observed flood events and must never be used as observed labels for `flood_presence_at_72h`.
+
+## 7. Validation and future evidence needs
+
 Before using any event for training or event-level holdout evaluation, obtain:
 
 - Time-stamped georeferenced flood extents for documentary candidates.
