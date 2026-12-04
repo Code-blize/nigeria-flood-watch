@@ -228,31 +228,37 @@ def build_event_catalogue(inventory, event_2018):
             "event_type": "Riverine flood",
             "record_status": "local observed flood map; source link verified",
             "evidence_class": "Observed flood evidence",
-            "event_start_date_utc": "unknown",
+            "event_start_date_utc": (
+                "2018-09-17 (reported occurrence date; exact onset time unknown)"
+            ),
             "event_end_date_utc": "unknown",
             "event_date_precision": (
-                "Copernicus records an event reference time of "
-                "2018-09-18 17:00 UTC. This is a catalogue event-time "
-                "reference, not a verified onset or end time."
+                "Copernicus reports the Niger and Benue overflow after "
+                "heavy rain on 17 September 2018. EMSR314 activation was "
+                "18 September 2018 at 21:27 UTC. Activation is not treated "
+                "as flood onset; end date remains unknown."
             ),
-            "event_reference_time_utc": "2018-09-18T17:00:00+00:00",
+            "event_reference_time_utc": (
+                "2018-09-18T21:27:00+00:00 (EMS activation; not onset)"
+            ),
             "observation_dates_utc": "2018-09-20T05:25:00+00:00",
             "observation_time_confidence": "high",
             "source_datasets": (
                 "EMSR314_observed_event_a; EMSR314_COSMO_SkyMed; "
                 "EMSR314_Sentinel2; EMSR314_Image_Footprint"
             ),
-            "official_reported_mapped_area_km2": "154.666",
+            "official_reported_mapped_area_km2": "154.666 (converted from 15,466.6 ha)",
             "local_computed_area_km2": (
                 str(extent_2018["union_area_km2"])
                 if extent_2018["union_area_km2"] is not None
                 else "not calculated"
             ),
             "mapped_area_method": (
-                "Official reported Lokoja delineation area: 15,466.6 ha "
-                "(154.666 km2). Local computed area is the union of the "
-                "1,509 mapped polygons projected to EPSG:32632; values "
-                "are intentionally stored separately."
+                "Copernicus reports 15,466.6 ha (154.666 km2 by unit "
+                "conversion; approximately 154 km2 as rounded in the "
+                "article) for the Lokoja delineation. Local computed area "
+                "is the union of the 1,509 mapped polygons projected to "
+                "EPSG:32632; values are retained separately."
             ),
             "mapped_feature_count": str(extent_2018["feature_count"] or "not verified"),
             "spatial_coverage": (
@@ -362,22 +368,27 @@ def build_event_catalogue(inventory, event_2018):
                 "flood layer in the current inventory"
             ),
             "evidence_class": "External documentary flood evidence",
-            "event_start_date_utc": "unknown",
+            "event_start_date_utc": (
+                "2022-09-24 (reported occurrence date; exact onset time unknown)"
+            ),
             "event_end_date_utc": "unknown",
             "event_date_precision": (
-                "KONGONET rapid assessment reports the Niger and Benue "
-                "overflowing their banks around Lokoja on the night of "
-                "24 September 2022. The KONGONET report says its assessment "
-                "planning meeting was held on 30 September and community "
-                "visits began on 3 October. These are documentary dates, "
-                "not satellite acquisition timestamps."
+                "KONGONET reports the Niger and Benue overflowing their "
+                "banks around Lokoja on the night of 24 September 2022. "
+                "Its planning meeting was held on 30 September and community "
+                "assessment visits began on 3 October. These are report/"
+                "assessment dates, not satellite acquisition timestamps."
             ),
             "event_reference_time_utc": "unknown",
             "observation_dates_utc": (
+                "No georeferenced satellite observation identified in the "
+                "current project inventory."
+            ),
+            "observation_time_confidence": "low",
+            "report_assessment_dates_utc": (
                 "2022-09-30 (KONGONET planning meeting); "
                 "2022-10-03 onward (KONGONET community assessment visits)"
             ),
-            "observation_time_confidence": "moderate for field/report dates only",
             "source_datasets": (
                 "KONGONET flood impact rapid assessment across nine Kogi LGAs"
             ),
@@ -434,21 +445,20 @@ def build_event_catalogue(inventory, event_2018):
             "event_date_precision": (
                 "IOM/DTM field identification and assessment took place "
                 "4-8 September 2024; the report is dated 17 September 2024. "
-                "It identifies 56 flood-affected individuals in Lokoja. "
-                "NEMA separately documented a Lokoja visit on 17 October "
-                "and published the response update on 21 October. These "
-                "are separate reporting/assessment references, not verified "
-                "event onset/end dates; they are not assumed to be one "
-                "continuous flood episode."
+                "Its table identifies Ajara Quartees, Lokoja E Ward, with "
+                "56 affected individuals in 10 households. These are "
+                "assessment/report dates, not event onset/end dates."
             ),
             "event_reference_time_utc": "unknown",
             "observation_dates_utc": (
-                "2024-09-04 to 2024-09-08 (IOM/DTM field assessment); "
-                "2024-09-17 (IOM report date); "
-                "2024-10-17 (NEMA Lokoja visit); "
-                "2024-10-21 (NEMA response update publication date)"
+                "No georeferenced satellite acquisition/observation time "
+                "identified for this documentary record."
             ),
-            "observation_time_confidence": "moderate for field/report dates only",
+            "observation_time_confidence": "low",
+            "report_assessment_dates_utc": (
+                "2024-09-04 to 2024-09-08 (IOM/DTM field assessment); "
+                "2024-09-17 (IOM report date)"
+            ),
             "source_datasets": (
                 "IOM/DTM Flood Situation Report — Kogi State; "
                 "NEMA Lokoja flood-response update"
@@ -462,10 +472,9 @@ def build_event_catalogue(inventory, event_2018):
             ),
             "mapped_feature_count": "not available",
             "spatial_coverage": (
-                "IOM/DTM map and report identify Lokoja, with 56 affected "
-                "individuals recorded for the state capital. The report "
-                "does not supply a local georeferenced inundation boundary "
-                "or confirm a specific Lokoja ward in the text."
+                "IOM/DTM Table 1 identifies Ajara Quartees, Lokoja E Ward, "
+                "with 56 affected individuals in 10 households. The report "
+                "does not supply a georeferenced inundation boundary."
             ),
             "source_mapping_method": (
                 "IOM/DTM field assessment with NEMA, KOSEMA and Nigerian "
@@ -516,10 +525,14 @@ def build_event_catalogue(inventory, event_2018):
             ),
             "event_reference_time_utc": "unknown",
             "observation_dates_utc": (
-                "2025-09-25 (IOM/DTM snapshot); "
-                "2025-09-27 (joint rapid assessment)"
+                "No georeferenced satellite acquisition/observation time "
+                "identified for this documentary record."
             ),
-            "observation_time_confidence": "moderate for assessment/report dates only",
+            "observation_time_confidence": "low",
+            "report_assessment_dates_utc": (
+                "2025-09-25 (IOM/DTM snapshot date); "
+                "2025-09-27 (Joint Rapid Assessment/report date)"
+            ),
             "source_datasets": "IOM/DTM Nigeria Joint Flood Situation Report — Kogi State",
             "official_reported_mapped_area_km2": "not available",
             "local_computed_area_km2": "not available",
@@ -569,11 +582,21 @@ def build_event_catalogue(inventory, event_2018):
         row.setdefault("reported_event_period", "unknown")
         row.setdefault("reported_impact", "not specified")
         row.setdefault("wet_pixel_count", "not applicable")
+        row.setdefault("report_assessment_dates_utc", "not recorded")
+        row.setdefault("copernicus_activation_time_utc", "not applicable")
+        row.setdefault("official_reported_mapped_area_ha", "not available")
 
     rows[0]["reported_occurrence_date"] = (
-        "2018-09-18T17:00:00+00:00 (Copernicus EMSR314 event reference time; "
-        "not a verified onset timestamp)"
+        "2018-09-17 (Copernicus-reported Niger/Benue overflow after heavy rain; "
+        "exact onset time unknown)"
     )
+    rows[0]["copernicus_activation_time_utc"] = (
+        "2018-09-18T21:27:00+00:00"
+    )
+    rows[0]["report_assessment_dates_utc"] = (
+        "2018-09-18T21:27:00+00:00 (Copernicus EMS activation time)"
+    )
+    rows[0]["official_reported_mapped_area_ha"] = "15466.6"
     rows[0]["reported_event_period"] = (
         "Flood onset/end not established; Copernicus news reports river "
         "overflow after heavy rain on 17 September 2018."
@@ -601,7 +624,9 @@ def build_event_catalogue(inventory, event_2018):
         "KONGONET reported more than 1,000 houses affected in Lokoja metropolis; "
         "named affected areas include Kabawa, Sarkin Noma, Adankolo, Gaduma and Ganaja."
     )
-    rows[2]["event_start_date_utc"] = "unknown"
+    rows[2]["event_start_date_utc"] = (
+        "2022-09-24 (reported occurrence date; exact onset time unknown)"
+    )
 
     rows[3]["location_aoi"] = (
         "Lokoja LGA, Kogi State, Nigeria; Lokoja E Ward, Ajara Quartees "
@@ -616,9 +641,13 @@ def build_event_catalogue(inventory, event_2018):
         "period and report date are not event onset/end dates."
     )
     rows[3]["observation_dates_utc"] = (
-        "2024-09-04 to 2024-09-08 (IOM/DTM field assessment); "
-        "2024-09-17 (date on report)"
+        "No georeferenced satellite acquisition/observation time identified."
     )
+    rows[3]["report_assessment_dates_utc"] = (
+        "2024-09-04 to 2024-09-08 (IOM/DTM field assessment); "
+        "2024-09-17 (IOM report date)"
+    )
+    rows[3]["observation_time_confidence"] = "low"
     rows[3]["spatial_coverage"] = (
         "Ajara Quartees, Lokoja E Ward; IOM/DTM table lists 56 affected "
         "individuals in 10 households. The report does not provide a "
@@ -645,8 +674,13 @@ def build_event_catalogue(inventory, event_2018):
         "https://logcluster.org/en/documents/nigeria-flood-situation-report-kogi-state-18-september-2024"
     )
     rows[3]["reported_impact"] = (
-        "IOM/DTM table lists 56 affected individuals in 10 households "
+        "IOM/DTM Table 1 lists 56 affected individuals in 10 households "
         "at Ajara Quartees, Lokoja E Ward."
+    )
+    rows[3]["spatial_coverage"] = (
+        "Ajara Quartees, Lokoja E Ward; 56 affected individuals in "
+        "10 households according to IOM/DTM Table 1. No georeferenced "
+        "inundation polygon is provided."
     )
 
     rows[4]["event_date_precision"] = (
@@ -656,8 +690,13 @@ def build_event_catalogue(inventory, event_2018):
         "do not identify the precise incident onset."
     )
     rows[4]["observation_dates_utc"] = (
-        "2025-09-25 (DTM snapshot); 2025-09-27 (joint rapid assessment/report)"
+        "No georeferenced satellite acquisition/observation time identified."
     )
+    rows[4]["report_assessment_dates_utc"] = (
+        "2025-09-25 (IOM/DTM snapshot date); "
+        "2025-09-27 (Joint Rapid Assessment/report date)"
+    )
+    rows[4]["observation_time_confidence"] = "low"
     rows[4]["spatial_coverage"] = (
         "A community in the wards of Oworo, Lokoja LGA; the report does not "
         "provide a georeferenced inundation polygon."
@@ -693,10 +732,13 @@ def build_event_catalogue(inventory, event_2018):
         ),
         "event_reference_time_utc": "unknown",
         "observation_dates_utc": (
-            "2024-10-17 (NEMA visit date); "
-            "2024-10-21 (NEMA update publication date)"
+            "No georeferenced satellite acquisition/observation time identified."
         ),
         "observation_time_confidence": "low",
+        "report_assessment_dates_utc": (
+            "2024-10-17 (NEMA Lokoja visit); "
+            "2024-10-21 (NEMA update publication date)"
+        ),
         "source_datasets": "NEMA Kogi State flood-response update",
         "official_reported_mapped_area_km2": "not available",
         "local_computed_area_km2": "not available",
