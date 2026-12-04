@@ -473,8 +473,7 @@ def build_event_catalogue(inventory, event_2018):
             ),
             "source_mapping_method": (
                 "IOM/DTM field assessment with NEMA, KOSEMA and Nigerian "
-                "Red Cross partners; NEMA response reporting. Not a "
-                "satellite flood delineation."
+                "Red Cross partners. Not a satellite flood delineation."
             ),
             "event_existence_confidence": "high",
             "mapped_extent_confidence": "low",
@@ -616,9 +615,7 @@ def build_event_catalogue(inventory, event_2018):
         "KONGONET reported more than 1,000 houses affected in Lokoja metropolis; "
         "named affected areas include Kabawa, Sarkin Noma, Adankolo, Gaduma and Ganaja."
     )
-    rows[2]["event_start_date_utc"] = (
-        "2022-09-24 (reported occurrence date; exact onset time unknown)"
-    )
+    rows[2]["event_start_date_utc"] = "unknown"
 
     rows[3]["location_aoi"] = (
         "Lokoja LGA, Kogi State, Nigeria; Lokoja E Ward, Ajara Quartees "
@@ -703,6 +700,67 @@ def build_event_catalogue(inventory, event_2018):
     return rows, extent_2018, extent_2012
 
 
+def validate_event_records(rows):
+    """Fail early if the generated event catalogue is incomplete or inconsistent."""
+    required_fields = {
+        "event_id",
+        "event_name",
+        "location_aoi",
+        "event_type",
+        "evidence_class",
+        "event_start_date_utc",
+        "event_end_date_utc",
+        "event_date_precision",
+        "observation_dates_utc",
+        "source_datasets",
+        "official_reported_mapped_area_km2",
+        "local_computed_area_km2",
+        "mapped_area_method",
+        "source_mapping_method",
+        "spatial_coverage",
+        "event_existence_confidence",
+        "mapped_extent_confidence",
+        "event_timing_confidence",
+        "observation_time_confidence",
+        "target_72h_suitability",
+        "permitted_use",
+        "known_limitations",
+        "source_references",
+    }
+    confidence_levels = {"high", "moderate", "low", "unknown"}
+    event_ids = [row.get("event_id") for row in rows]
+
+    if len(event_ids) != len(set(event_ids)):
+        raise ValueError("Duplicate event_id values found in the event catalogue.")
+
+    for row in rows:
+        missing = sorted(field for field in required_fields if not row.get(field))
+        if missing:
+            raise ValueError(
+                f"{row.get('event_id', 'unknown')}: required fields missing: {missing}"
+            )
+
+        for field in (
+            "event_existence_confidence",
+            "mapped_extent_confidence",
+            "event_timing_confidence",
+            "observation_time_confidence",
+        ):
+            if row[field].strip().lower() not in confidence_levels:
+                raise ValueError(
+                    f"{row['event_id']}: invalid {field}={row[field]!r}"
+                )
+
+        if row["evidence_class"] == "External documentary flood evidence":
+            if "not currently suitable" not in row["target_72h_suitability"] and (
+                "not suitable" not in row["target_72h_suitability"]
+            ):
+                raise ValueError(
+                    f"{row['event_id']}: documentary-only record must not be "
+                    "marked suitable for current supervised labels."
+                )
+
+
 def build_documentary_reference_register():
     """Record documentary material that is not itself a confirmed event record."""
     return [
@@ -734,8 +792,6 @@ def build_documentary_reference_register():
             ),
         }
     ]
-
-    return rows, extent_2018, extent_2012
 
 
 def build_model_scenario_register(classification_map, association_map):
@@ -794,6 +850,7 @@ def main():
         classification_map, association_map
     )
     documentary_references = build_documentary_reference_register()
+    validate_event_records(catalogue)
 
     write_csv(CATALOGUE_FILE, catalogue)
     write_csv(SCENARIO_FILE, scenarios)
