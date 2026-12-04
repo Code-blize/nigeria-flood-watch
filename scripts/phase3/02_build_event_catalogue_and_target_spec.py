@@ -1,210 +1,186 @@
 """
-Build the historical flood-event catalogue and target-variable specification.
+Build the Phase 3 historical flood-event catalogue and target specification.
 
 Run from the repository root:
     python scripts/phase3/02_build_event_catalogue_and_target_spec.py
 
-This script does NOT generate cell-level training labels.
-It preserves unknown dates and records the current 72-hour target limitations.
+This script documents event evidence and target feasibility.
+It does NOT create grid-cell training labels.
 """
-
-from __future__ import annotations
 
 import csv
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
 
-ROOT = Path(".")
-EVIDENCE_DIR = ROOT / "data/processed/flood_evidence"
-ML_DIR = ROOT / "data/processed/ml"
+EVIDENCE = Path("data/processed/flood_evidence")
+ML_OUTPUT = Path("data/processed/ml")
+DOC_OUTPUT = Path("docs/TARGET_VARIABLE_SPECIFICATION.md")
 
-EVENT_REGISTER = EVIDENCE_DIR / "event_register.csv"
-EVIDENCE_CLASSIFICATION = EVIDENCE_DIR / "evidence_classification.csv"
-TEMPORAL_UNCERTAINTY = EVIDENCE_DIR / "temporal_uncertainty_register.csv"
-SOURCE_EVENT_ASSOCIATION = EVIDENCE_DIR / "source_event_association.csv"
-SOURCE_METADATA = EVIDENCE_DIR / "source_metadata_register.csv"
+INPUTS = {
+    "events": EVIDENCE / "event_register.csv",
+    "classification": EVIDENCE / "evidence_classification.csv",
+    "uncertainty": EVIDENCE / "temporal_uncertainty_register.csv",
+    "association": EVIDENCE / "source_event_association.csv",
+    "metadata": EVIDENCE / "source_metadata_register.csv",
+}
 
-CATALOGUE_OUTPUT = ML_DIR / "historical_flood_event_catalogue.csv"
-SPEC_OUTPUT = ROOT / "docs/TARGET_VARIABLE_SPECIFICATION.md"
-AUDIT_OUTPUT = ML_DIR / "target_feasibility_audit.json"
+CATALOGUE_OUTPUT = ML_OUTPUT / "historical_flood_event_catalogue.csv"
+AUDIT_OUTPUT = ML_OUTPUT / "target_feasibility_audit.json"
 
 TARGET_NAME = "flood_presence_at_72h"
-FORECAST_HORIZON_HOURS = 72
+HORIZON_HOURS = 72
 
-# Provisional spatial label rules. These are documented for review;
-# this script does not apply them to create labels.
-POSITIVE_CELL_OVERLAP_THRESHOLD = 0.10
-NEGATIVE_ASSESSED_COVERAGE_THRESHOLD = 0.90
+# Provisional rules only. They are written to the specification,
+# but are NOT applied to create labels in this script.
+POSITIVE_OVERLAP = 0.10
+NEGATIVE_ASSESSED_COVERAGE = 0.90
 
 
-def read_csv(path: Path) -> list[dict[str, str]]:
+def read_csv(path):
+    """Read a project CSV and fail clearly if it is missing."""
     if not path.exists():
-        raise FileNotFoundError(f"Required input register not found: {path}")
+        raise FileNotFoundError(f"Missing input file: {path}")
 
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
+    with path.open("r", encoding="utf-8-sig", newline="") as file:
+        return list(csv.DictReader(file))
 
 
-def index_by(rows: list[dict[str, str]], key: str) -> dict[str, dict[str, str]]:
+def lookup(rows, key):
+    """Index CSV records by a field."""
     return {row[key]: row for row in rows if row.get(key)}
 
 
-def require_record(
-    lookup: dict[str, dict[str, str]],
-    key: str,
-    register_name: str,
-) -> dict[str, str]:
-    if key not in lookup:
-        raise ValueError(f"Missing {key!r} in {register_name}")
-    return lookup[key]
+def required(records, name, register):
+    """Return a required record or stop with a useful error."""
+    if name not in records:
+        raise ValueError(f"{name!r} was not found in {register}")
+    return records[name]
 
 
-def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
+def write_csv(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    if not rows:
-        raise ValueError(f"Refusing to write an empty catalogue: {path}")
-
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+    with path.open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
 
 
-def utc_timestamp(date_text: str, time_text: str) -> str:
+def to_utc(date_text, time_text):
     value = datetime.strptime(
         f"{date_text} {time_text}", "%Y-%m-%d %H:%M"
     ).replace(tzinfo=timezone.utc)
-    return value.isoformat().replace("+00:00", "Z")
+    return value
 
 
-def candidate_issue_time(valid_time_utc: str) -> str:
-    valid_time = datetime.fromisoformat(valid_time_utc.replace("Z", "+00:00"))
-    issue_time = valid_time - timedelta(hours=FORECAST_HORIZON_HOURS)
-    return issue_time.isoformat().replace("+00:00", "Z")
+def build_catalogue():
+    events = lookup(read_csv(INPUTS["events"]), "event_id")
+    classifications = lookup(
+        read_csv(INPUTS["classification"]), "source_name"
+    )
+    uncertainty_rows = read_csv(INPUTS["uncertainty"])
+    associations = lookup(read_csv(INPUTS["association"]), "source_name")
+    metadata = lookup(read_csv(INPUTS["metadata"]), "source_name")
 
-
-def build_catalogue() -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    event_rows = read_csv(EVENT_REGISTER)
-    classification_rows = read_csv(EVIDENCE_CLASSIFICATION)
-    uncertainty_rows = read_csv(TEMPORAL_UNCERTAINTY)
-    association_rows = read_csv(SOURCE_EVENT_ASSOCIATION)
-    metadata_rows = read_csv(SOURCE_METADATA)
-
-    events = index_by(event_rows, "event_id")
-    classifications = index_by(classification_rows, "source_name")
-    associations = index_by(association_rows, "source_name")
-    metadata = index_by(metadata_rows, "source_name")
-
-    # Confirm the existing 2018 register values before using them.
-    event_2018 = require_record(
+    event_2018 = required(
         events, "LOKOJA_FLOOD_2018", "event_register.csv"
     )
-    flood_2018_meta = require_record(
-        metadata, "EMSR314_observed_event_a", "source_metadata_register.csv"
-    )
-    flood_2018_class = require_record(
+    class_2018 = required(
         classifications, "EMSR314_observed_event_a",
-        "evidence_classification.csv",
+        "evidence_classification.csv"
     )
-    flood_2018_association = require_record(
+    assoc_2018 = required(
         associations, "EMSR314_observed_event_a",
-        "source_event_association.csv",
+        "source_event_association.csv"
+    )
+    meta_2018 = required(
+        metadata, "EMSR314_observed_event_a",
+        "source_metadata_register.csv"
     )
 
-    dfo_2012_meta = require_record(
-        metadata, "Leeds_DFO_Lokoja", "source_metadata_register.csv"
-    )
-    dfo_2012_class = require_record(
+    class_2012 = required(
         classifications, "Leeds_DFO_Lokoja",
-        "evidence_classification.csv",
+        "evidence_classification.csv"
     )
-    dfo_2012_association = require_record(
+    assoc_2012 = required(
         associations, "Leeds_DFO_Lokoja",
-        "source_event_association.csv",
+        "source_event_association.csv"
+    )
+    meta_2012 = required(
+        metadata, "Leeds_DFO_Lokoja",
+        "source_metadata_register.csv"
     )
 
-    # Validate the key facts against the existing event register.
-    if event_2018.get("observation_date") != "2018-09-20":
-        raise ValueError(
-            "The 2018 observation date differs from the documented value. "
-            "Review event_register.csv before proceeding."
-        )
-    if event_2018.get("observation_time_utc") != "05:25":
-        raise ValueError(
-            "The 2018 observation time differs from the documented value. "
-            "Review event_register.csv before proceeding."
-        )
-    if event_2018.get("observed_feature_count") != "1509":
-        raise ValueError(
-            "The 2018 observed feature count differs from 1,509. "
-            "Review event_register.csv before proceeding."
-        )
-
-    # The 2012 event is present in the source registers but not yet in
-    # event_register.csv. The broad period below is the documented
-    # imagery period, NOT an asserted event-onset or event-duration range.
-    uncertainty_by_source_field = {
-        (row.get("source_name", ""), row.get("temporal_field", "")): row
+    uncertainty = {
+        (row.get("source_name"), row.get("temporal_field")): row
         for row in uncertainty_rows
     }
-    dfo_uncertainty = uncertainty_by_source_field.get(
-        ("Leeds_DFO_Lokoja", "Individual observation dates")
+    onset_2018 = required(
+        uncertainty,
+        ("2018 flood event", "Flood onset date"),
+        "temporal_uncertainty_register.csv"
+    )
+    end_2018 = required(
+        uncertainty,
+        ("2018 flood event", "Flood end date"),
+        "temporal_uncertainty_register.csv"
+    )
+    dates_2012 = required(
+        uncertainty,
+        ("Leeds_DFO_Lokoja", "Individual observation dates"),
+        "temporal_uncertainty_register.csv"
     )
 
-    event_2018_time = utc_timestamp(
+    # Stop rather than silently using changed source dates or counts.
+    if event_2018.get("observation_date") != "2018-09-20":
+        raise ValueError("2018 observation date changed; inspect event_register.csv.")
+    if event_2018.get("observation_time_utc") != "05:25":
+        raise ValueError("2018 observation time changed; inspect event_register.csv.")
+    if event_2018.get("observed_feature_count") != "1509":
+        raise ValueError("2018 feature count changed; inspect event_register.csv.")
+
+    observed_time = to_utc(
         event_2018["observation_date"],
-        event_2018["observation_time_utc"],
+        event_2018["observation_time_utc"]
     )
-    issue_time_2018 = candidate_issue_time(event_2018_time)
+    # Back-calculated reference time only. This does not imply that
+    # an operational forecast was actually issued on this date.
+    candidate_issue_time = observed_time - timedelta(hours=HORIZON_HOURS)
 
-    rows: list[dict[str, Any]] = [
+    rows = [
         {
             "event_id": "LOKOJA_FLOOD_2018",
             "event_name": "Lokoja 2018 EMSR314 riverine flood",
             "location": "Lokoja, Kogi State, Nigeria",
             "event_type": event_2018.get("event_type", "Riverine flood"),
-            "evidence_class": flood_2018_class.get("classification", ""),
-            "event_onset_start_utc": "",
-            "event_onset_end_utc": "",
-            "event_onset_precision": "unknown",
+            "evidence_class": class_2018.get("classification", ""),
+            "event_onset_start": "unknown",
+            "event_onset_end": "unknown",
             "event_duration": "unknown",
-            "source_observation_period_start_utc": event_2018_time,
-            "source_observation_period_end_utc": event_2018_time,
-            "source_observation_precision": "exact_image_acquisition_timestamp",
-            "image_acquisition_time_utc": event_2018_time,
-            "image_sensor": event_2018.get("post_event_sensor", "COSMO-SkyMed"),
+            "event_onset_uncertainty": onset_2018.get("evidence_or_limitation", ""),
+            "event_end_uncertainty": end_2018.get("evidence_or_limitation", ""),
+            "image_acquisition_time_utc": observed_time.isoformat(),
+            "image_sensor": event_2018.get("post_event_sensor", ""),
             "map_production_date": "unknown",
             "source_publication_date": "unknown",
-            "mapped_feature_count": event_2018.get("observed_feature_count", ""),
+            "mapped_feature_count": 1509,
             "extraction_method": event_2018.get("extraction_method", ""),
-            "source_evidence_path": flood_2018_meta.get("download_location", ""),
+            "source_evidence_path": meta_2018.get("download_location", ""),
             "source_metadata_record": "EMSR314_observed_event_a",
-            "event_association_status": flood_2018_association.get(
-                "verification_status", ""
-            ),
+            "event_association_status": assoc_2018.get("verification_status", ""),
             "event_existence_confidence": "high",
             "mapped_extent_confidence": "moderate",
-            "event_onset_timing_confidence": "low",
-            "72h_target_suitability": "single_valid_time_positive_candidates_only",
-            "temporal_limitations": (
-                "Image acquisition is dated 2018-09-20 05:25 UTC; "
-                "the flood onset and end are unknown. Map production and "
-                "source publication dates are not recorded."
+            "event_timing_confidence": "low",
+            "72h_target_suitability": "candidate_single_time_positive_snapshot_only",
+            "hypothetical_issue_time_utc": candidate_issue_time.isoformat(),
+            "target_valid_time_utc": observed_time.isoformat(),
+            "time_note": (
+                "Issue time is back-calculated for design discussion only; "
+                "it is not evidence that a forecast was issued then."
             ),
-            "spatial_limitations": (
-                "1,509 semi-automatically extracted flood polygons. "
-                "A validated cell-level observed-not-flooded coverage mask "
-                "has not yet been established."
-            ),
-            "candidate_prediction_time_for_72h_snapshot_utc": issue_time_2018,
-            "candidate_target_valid_time_utc": event_2018_time,
-            "catalogue_notes": (
-                "A possible single-time target snapshot. Positive cells may "
-                "be mapped from the observed flood polygons after spatial "
-                "rules are approved; absence from the polygons is not a "
-                "confirmed negative label."
+            "limitations": (
+                "Flood onset/end, map production date and publication date "
+                "are unknown. An assessed-not-flooded mask is not yet verified."
             ),
         },
         {
@@ -212,264 +188,211 @@ def build_catalogue() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             "event_name": "Lokoja 2012 DFO historical flood evidence",
             "location": "Lokoja, Kogi State, Nigeria",
             "event_type": "Historical riverine flood evidence",
-            "evidence_class": dfo_2012_class.get("classification", ""),
-            "event_onset_start_utc": "",
-            "event_onset_end_utc": "",
-            "event_onset_precision": "unknown",
+            "evidence_class": class_2012.get("classification", ""),
+            "event_onset_start": "unknown",
+            "event_onset_end": "unknown",
             "event_duration": "unknown",
-            "source_observation_period_start_utc": "2012-09-15",
-            "source_observation_period_end_utc": "2012-10-29",
-            "source_observation_precision": "broad_imagery_date_range_no_pixel_dates",
+            "event_onset_uncertainty": (
+                "Broad imagery period only; event onset is not established."
+            ),
+            "event_end_uncertainty": (
+                "Broad imagery period only; event end is not established."
+            ),
             "image_acquisition_time_utc": "unknown",
             "image_sensor": "DFO-derived historical flood mapping",
             "map_production_date": "unknown",
             "source_publication_date": "unknown",
             "mapped_feature_count": "not_applicable_raster",
             "extraction_method": "DFO-derived observed-flood raster",
-            "source_evidence_path": dfo_2012_meta.get("download_location", ""),
+            "source_evidence_path": meta_2012.get("download_location", ""),
             "source_metadata_record": "Leeds_DFO_Lokoja",
-            "event_association_status": dfo_2012_association.get(
-                "verification_status", ""
-            ),
+            "event_association_status": assoc_2012.get("verification_status", ""),
             "event_existence_confidence": "moderate",
             "mapped_extent_confidence": "moderate_for_positive_pixels_only",
-            "event_onset_timing_confidence": "low",
+            "event_timing_confidence": "low",
             "72h_target_suitability": "not_suitable_for_exact_72h_labels",
-            "temporal_limitations": (
-                "The documented imagery period is 2012-09-15 to 2012-10-29. "
-                "Individual pixel observation dates are unavailable; this "
-                "period must not be treated as the event onset or duration."
-            ),
-            "spatial_limitations": (
-                "The raster is approximately 90 m. Value 1 indicates wet; "
-                "value 0 may mean dry or unobserved/no-data, so zero cannot "
-                "currently support a confirmed negative label."
-            ),
-            "candidate_prediction_time_for_72h_snapshot_utc": "",
-            "candidate_target_valid_time_utc": "",
-            "catalogue_notes": (
-                "Retain as historical flood evidence and contextual "
-                "validation. It cannot currently assign labels at an exact "
-                "prediction_time + 72 hours."
+            "hypothetical_issue_time_utc": "unknown",
+            "target_valid_time_utc": "unknown",
+            "time_note": dates_2012.get("evidence_or_limitation", ""),
+            "limitations": (
+                "Imagery period is 2012-09-15 to 2012-10-29; individual pixel "
+                "dates are unavailable. Raster zero may mean dry or unobserved."
             ),
         },
     ]
 
     audit = {
         "target_name": TARGET_NAME,
-        "forecast_horizon_hours": FORECAST_HORIZON_HOURS,
+        "forecast_horizon_hours": HORIZON_HOURS,
         "target_definition": (
-            "Flood presence at one forecast-valid instant exactly 72 hours "
-            "after prediction issue time. Existing inundation counts as "
-            "flood presence; the target is not limited to new flood onset "
-            "and does not mean any flooding at any time during the interval."
+            "Flood presence in a grid cell at one forecast-valid instant "
+            "exactly 72 hours after prediction issue time. Existing flooding "
+            "counts as flood presence. This is not an any-time-during-72-hours "
+            "or new-onset target."
         ),
-        "inputs_reviewed": [
-            str(EVENT_REGISTER),
-            str(EVIDENCE_CLASSIFICATION),
-            str(TEMPORAL_UNCERTAINTY),
-            str(SOURCE_EVENT_ASSOCIATION),
-            str(SOURCE_METADATA),
-        ],
-        "2018_assessment": {
-            "event_observation_time_utc": event_2018_time,
-            "candidate_prediction_time_utc": issue_time_2018,
-            "candidate_target_valid_time_utc": event_2018_time,
-            "finding": (
-                "Can support a candidate single-time positive spatial "
-                "snapshot from the mapped flood polygons. It does not yet "
-                "support confirmed negative labels because a validated "
-                "assessed-not-flooded mask has not been established."
+        "2018": {
+            "observed_time_utc": observed_time.isoformat(),
+            "hypothetical_issue_time_utc": candidate_issue_time.isoformat(),
+            "temporal_interpretation": (
+                "A single post-event scene is dated. This may anchor a "
+                "candidate spatial snapshot, but it does not establish event onset."
             ),
-            "additional_constraints": [
-                "Flood onset and end are unknown.",
-                "Dynamic predictor values must be shown to have been available "
-                "by 2018-09-17 05:25 UTC.",
-                "The Sentinel-1 sample acquisition date is unresolved.",
-                "Historical GloFAS discharge does not by itself prove that "
-                "forecast values were available at the candidate issue time.",
-                "Map production and source publication dates are unknown.",
-            ],
-        },
-        "2012_assessment": {
-            "documented_imagery_period": [
-                "2012-09-15",
-                "2012-10-29",
-            ],
-            "finding": (
-                "Not suitable for exact-time 72-hour target labels because "
-                "individual observation dates are unavailable."
+            "label_feasibility": (
+                "Potential positive spatial candidates only, after confirming "
+                "the polygon-to-scene relationship. No confirmed negatives yet."
             ),
-            "additional_constraints": [
-                "The broad imagery period is not an event onset/end interval.",
-                "Raster zero values cannot distinguish dry from unobserved/no-data.",
-            ],
+            "predictor_cutoff": candidate_issue_time.isoformat(),
+            "caution": (
+                "All predictors must be proven available by the hypothetical "
+                "issue time. Retrospective/reanalysis data are not automatically "
+                "operationally available."
+            ),
         },
-        "overall_conclusion": (
-            "The current 2012 and 2018 evidence does not yet provide a "
-            "complete supervised dataset for flood_presence_at_72h. The "
-            "2018 source may provide one timestamped positive-only snapshot; "
-            "the 2012 source is currently contextual-only for this target."
-        ),
+        "2012": {
+            "imagery_period_start": "2012-09-15",
+            "imagery_period_end": "2012-10-29",
+            "temporal_interpretation": (
+                "Broad imagery period, not event onset/end and not a per-pixel timestamp."
+            ),
+            "label_feasibility": (
+                "Not suitable for an exact-time 72-hour target with current metadata."
+            ),
+            "negative_label_issue": (
+                "Zero pixels cannot be separated into confirmed dry and unobserved/no-data."
+            ),
+        },
+        "three_state_labels": {
+            "1": "Observed inundation at the forecast-valid time.",
+            "0": "Observed and assessed as not inundated at the forecast-valid time.",
+            "unknown": "No valid observation, insufficient temporal support, or inadequate coverage.",
+        },
+        "provisional_spatial_rules": {
+            "positive_overlap_fraction": POSITIVE_OVERLAP,
+            "negative_assessed_coverage_fraction": NEGATIVE_ASSESSED_COVERAGE,
+            "negative_also_requires": "No mapped flood overlap.",
+            "other_cases": "unknown",
+            "status": "provisional; must be reviewed before label generation",
+        },
         "additional_evidence_needed": [
-            "Dated flood observations or mapped extents at known acquisition "
-            "times across multiple independent events.",
-            "A valid-observation or assessed-area mask for each observation, "
-            "so confirmed non-flooded cells can be distinguished from "
-            "unobserved cells.",
-            "Source acquisition, map production and publication timestamps "
-            "where available.",
-            "Time-valid predictor data with evidence that each product was "
-            "available by the historical prediction issue time.",
-            "Additional independent flood events to support chronological "
-            "evaluation.",
+            "Dated flood observations across multiple events.",
+            "Observation/valid-data masks to distinguish dry from unobserved.",
+            "Acquisition, map production and publication timestamps where available.",
+            "Predictor data proven available at each historical issue time.",
+            "More independent events for chronological model evaluation.",
         ],
-        "provisional_spatial_label_rules": {
-            "positive": (
-                f"At least {POSITIVE_CELL_OVERLAP_THRESHOLD:.0%} of a 100 m "
-                "cell overlaps a dated observed flood polygon at the target "
-                "valid time."
-            ),
-            "negative": (
-                f"No mapped flood overlap AND at least "
-                f"{NEGATIVE_ASSESSED_COVERAGE_THRESHOLD:.0%} of the cell is "
-                "inside a valid observation/assessment mask at the target "
-                "valid time."
-            ),
-            "unknown": (
-                "Insufficient temporal support, no valid observation mask, "
-                "invalid/no-data pixels, or spatial overlap below the "
-                "positive threshold without adequate assessed-not-flooded "
-                "coverage."
-            ),
-            "status": "provisional; review before label generation",
-        },
-        "label_generation_performed": False,
+        "training_labels_generated": False,
+        "overall_conclusion": (
+            "The present evidence does not yet support a complete supervised "
+            "dataset for flood_presence_at_72h. 2018 may provide a single "
+            "positive-only snapshot; 2012 is contextual evidence for this target."
+        ),
     }
 
     return rows, audit
 
 
-def write_target_specification(audit: dict[str, Any]) -> None:
-    issue_time = audit["2018_assessment"]["candidate_prediction_time_utc"]
-    valid_time = audit["2018_assessment"]["candidate_target_valid_time_utc"]
+def write_specification(audit):
+    issue = audit["2018"]["hypothetical_issue_time_utc"]
+    valid = audit["2018"]["observed_time_utc"]
 
-    content = f"""# Target Variable Specification
+    document = f"""# Target Variable Specification
 
 **Project:** NigeriaFloodWatch  
 **Pilot:** Lokoja, Kogi State, Nigeria  
 **Status:** Draft — Phase 3, Task 2
 
-## 1. Primary prediction target
+## 1. Primary target
 
-**Target field:** {TARGET_NAME}
+Target field: {TARGET_NAME}
 
-The model predicts whether a 100 m grid cell is inundated at one forecast-valid instant exactly **72 hours after the prediction issue time**.
+Predict whether a 100 m grid cell is inundated at one instant exactly 72 hours after the forecast is issued.
 
-This is a point-in-time forecast. It does not mean any flood occurrence at any moment during the next 72 hours.
+This is a point-in-time forecast. It does not mean flooding occurs at any moment during the 72-hour period.
 
-- prediction_time: when the API/model issues the forecast.
+- prediction_time: when the API issues the forecast.
 - forecast_valid_time: prediction_time + 72 hours.
-- feature_cutoff_time: latest time allowed for predictor information; no later than prediction_time.
-- target: flood presence at forecast_valid_time.
+- feature_cutoff_time: latest permitted time for predictor information; no later than prediction_time.
+- Target: flood presence at forecast_valid_time.
 
-Existing inundation counts as flood presence. The target is not restricted to new flood onset.
+Existing flooding counts as flood presence. The target is not limited to new flood onset.
 
-## 2. Three-state label logic
+## 2. Label states
 
-| Label | Meaning | Rule |
+| Value | Meaning | Required evidence |
 |---|---|---|
-| 1 | Flooded | Reliable observation shows inundation in the cell at the forecast-valid time. |
-| 0 | Assessed-not-flooded | Reliable observation covers the cell at the forecast-valid time and confirms no inundation. |
-| unknown | Not established | Observation is absent, temporally unsuitable, invalid, or does not establish the cell's condition. |
+| 1 | Flooded | Reliable observation confirms inundation at the forecast-valid time. |
+| 0 | Assessed-not-flooded | Reliable observation covers the cell at that time and confirms no inundation. |
+| unknown | Not established | No suitable observation, insufficient coverage, or uncertain timing. |
 
 Unknown must never be converted to zero.
 
-## 3. Proposed cell-to-flood mapping rules
+## 3. Provisional spatial rules
 
-The working grid is 100 m × 100 m in EPSG:32632.
+Working grid: 100 m × 100 m, EPSG:32632.
 
-The following thresholds are **provisional** and must be reviewed before labels are generated:
+- Positive candidate: at least {POSITIVE_OVERLAP:.0%} of the cell overlaps an observed flood polygon.
+- Negative candidate: no mapped flood overlap AND at least {NEGATIVE_ASSESSED_COVERAGE:.0%} of the cell is covered by a valid observation/assessment mask.
+- Unknown: all other cases, including cells outside the assessed area or with invalid/no-data observations.
 
-- Positive candidate: at least {POSITIVE_CELL_OVERLAP_THRESHOLD:.0%} of the cell area overlaps a dated observed flood polygon at the forecast-valid time.
-- Negative candidate: no flood overlap AND at least {NEGATIVE_ASSESSED_COVERAGE_THRESHOLD:.0%} of the cell area lies within a valid observation/assessment mask at that same time.
-- Unknown: all other cases, including cells outside the assessed area, cells with invalid/no-data observations, or cells whose source timing cannot support the forecast-valid time.
+These thresholds are provisional. Test sensitivity at 5%, 10% and 25% positive overlap before generating final labels. Store the exact overlap and assessed-coverage fractions for every cell.
 
-Boundary cells will retain their exact percentage of overlap with the modelling AOI and with the observation mask. They will not be silently treated as fully covered.
+## 4. Confidence and traceability
 
-The thresholds should be tested for sensitivity (for example 5%, 10% and 25% positive overlap) before final label generation.
+Each future label must retain its event ID, cell ID, prediction time, forecast-valid time, label, confidence, evidence source, source observation time, flood overlap fraction, assessed-coverage fraction and label-method version.
 
-## 4. Confidence and provenance
+Confidence:
+- High: time-specific observation, clear coverage mask and verified source provenance.
+- Moderate: direct observation with material mapping or coverage limitations.
+- Low: broad-period, indirect or poorly dated evidence; contextual use unless separately justified.
+- Unknown: evidence cannot establish the cell's condition at the target time.
 
-Every future cell label must retain:
+Keep confidence in event existence, mapped extent and event timing separate.
 
-- event_id
-- cell_id
-- prediction_time
-- forecast_valid_time
-- target_label
-- target_confidence
-- target_source_id
-- source_observation_time
-- cell_flood_overlap_fraction
-- cell_assessed_coverage_fraction
-- label_method and method version
-
-Confidence criteria:
-
-- **High:** direct, time-specific observation; documented valid-data/assessment coverage; clear source provenance; label rule fully satisfied.
-- **Moderate:** direct, time-specific observed flood evidence, but with material mapping, classification or coverage limitations.
-- **Low:** broad-period, indirect, poorly dated or otherwise weak evidence. Low-confidence evidence is contextual unless a task-specific rule justifies its use.
-- **Unknown:** evidence cannot establish the cell's condition at the forecast-valid time.
-
-Keep confidence in event existence separate from confidence in event timing and mapped extent.
-
-## 5. Current event evidence and 72-hour suitability
+## 5. Current event assessment
 
 ### LOKOJA_FLOOD_2018
 
-- Source: Copernicus EMSR314, AOI 02, Delineation v1.
-- Observed flood layer: 1,509 polygons.
-- Post-event COSMO-SkyMed acquisition: 20 September 2018, 05:25 UTC.
-- Candidate prediction issue time for a 72-hour target at that acquisition: **{issue_time}**.
-- Candidate forecast-valid time: **{valid_time}**.
-- Flood onset and end dates: unknown.
-- Map production and source publication dates: not recorded.
-- Extraction method: semi-automatic.
+- EMSR314 AOI 02, Delineation v1.
+- 1,509 semi-automatically extracted observed flood polygons.
+- COSMO-SkyMed post-event acquisition: 20 September 2018, 05:25 UTC.
+- Hypothetical issue time, back-calculated only: {issue}.
+- Candidate target-valid time: {valid}.
+- Flood onset/end: unknown.
+- Map production/publication dates: unknown.
 
-**Assessment:** this source may support one timestamped set of positive cell candidates, subject to the overlap rule and verification of observation coverage. Absence from the flood polygons is not a confirmed negative. The source alone does not provide a complete supervised snapshot.
+This may provide a single-time set of positive candidates after verifying the relationship between the mapped polygons and image acquisition. It does not yet provide confirmed negatives. The back-calculated issue time is not evidence that a forecast was actually made then.
 
 ### LOKOJA_FLOOD_2012_VALIDATION
 
-- Source: Leeds/DFO Lokoja observed-flood raster.
+- Leeds/DFO Lokoja observed-flood raster.
 - Documented imagery period: 15 September–29 October 2012.
-- Individual pixel observation dates: unavailable.
+- Per-pixel observation dates: unavailable.
 - Approximate raster resolution: 90 m.
-- Value 1 indicates wet; value 0 may mean dry or unobserved/no-data.
+- Value 1 indicates wet; zero may mean dry or unobserved/no-data.
 
-**Assessment:** this source is useful historical flood evidence, but it cannot currently assign labels at a precise forecast-valid time. Its zero values cannot be used as confirmed negatives.
+This is useful historical context, but it cannot currently provide labels at an exact forecast-valid time. Zero pixels cannot be used as confirmed negatives.
 
-## 6. Current feasibility decision
+## 6. Feasibility decision
 
-The current evidence does **not** yet provide a complete training dataset for {TARGET_NAME}.
+The current evidence does not yet provide a complete supervised dataset for {TARGET_NAME}.
 
-- 2018: candidate single-time positive snapshot only; confirmed negative coverage is not yet established.
-- 2012: contextual historical evidence; not suitable for exact-time 72-hour labels with current temporal metadata.
-- No cell-level training labels are generated by this specification.
+- 2018: potential positive-only snapshot; no verified negative coverage.
+- 2012: contextual historical evidence; unsuitable for exact-time 72-hour labels with current metadata.
+- No cell-level labels have been generated.
 
-Additional dated flood observations and valid-observation masks are required. Predictor products must also be shown to have been available by each historical prediction issue time.
+Additional dated observations, valid-observation masks, predictor availability records and more independent events are required.
 
 ## 7. Leakage safeguards
 
 1. Predictors must be available no later than prediction_time.
-2. The target observation is used only to construct the label, never as a predictor for the earlier issue time.
-3. A historical reanalysis or retrospective discharge value is not assumed to have been operationally available.
-4. A rainfall accumulation must end no later than the feature cutoff.
-5. Unknown or unobserved cells are not negative examples.
-6. Map-production and publication times must not be substituted for acquisition time.
-7. Every label must retain its evidence source and observation timestamp.
+2. Target imagery/maps are used for labels, never as predictors for an earlier forecast.
+3. Historical reanalysis is not assumed to have been operationally available.
+4. Rolling rainfall windows must end no later than the feature cutoff.
+5. Unknown cells are not negative examples.
+6. Acquisition, map-production and publication dates are kept separate.
+7. Every label retains its source and observation time.
 
-## 8. Source registers used
+## 8. Registers reviewed
 
 - data/processed/flood_evidence/event_register.csv
 - data/processed/flood_evidence/evidence_classification.csv
@@ -477,45 +400,39 @@ Additional dated flood observations and valid-observation masks are required. Pr
 - data/processed/flood_evidence/source_event_association.csv
 - data/processed/flood_evidence/source_metadata_register.csv
 
-The consolidated event record is written to:
-data/processed/ml/historical_flood_event_catalogue.csv
-
-The automated feasibility summary is written to:
-data/processed/ml/target_feasibility_audit.json
+Outputs:
+- data/processed/ml/historical_flood_event_catalogue.csv
+- data/processed/ml/target_feasibility_audit.json
 """
-    SPEC_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    SPEC_OUTPUT.write_text(content, encoding="utf-8")
+    DOC_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    DOC_OUTPUT.write_text(document, encoding="utf-8")
 
 
-def main() -> None:
+def main():
     catalogue, audit = build_catalogue()
+
+    ML_OUTPUT.mkdir(parents=True, exist_ok=True)
     write_csv(CATALOGUE_OUTPUT, catalogue)
-
-    AUDIT_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     AUDIT_OUTPUT.write_text(
-        json.dumps(audit, indent=2, ensure_ascii=False),
-        encoding="utf-8",
+        json.dumps(audit, indent=2),
+        encoding="utf-8"
     )
-    write_target_specification(audit)
+    write_specification(audit)
 
-    print("Task 2 event catalogue and target specification created.")
-    print(f"Catalogue: {CATALOGUE_OUTPUT}")
-    print(f"Target specification: {SPEC_OUTPUT}")
-    print(f"Feasibility audit: {AUDIT_OUTPUT}")
-    print("")
-    print("Event records:")
-    for row in catalogue:
+    print("Phase 3 Task 2 records created:")
+    print(f"- {CATALOGUE_OUTPUT}")
+    print(f"- {DOC_OUTPUT}")
+    print(f"- {AUDIT_OUTPUT}")
+    print()
+    for event in catalogue:
         print(
-            f"- {row['event_id']}: "
-            f"onset={row['event_onset_precision']}; "
-            f"observation={row['source_observation_precision']}; "
-            f"72h suitability={row['72h_target_suitability']}"
+            f"{event['event_id']}: "
+            f"{event['72h_target_suitability']}"
         )
-    print("")
-    print("Overall feasibility:")
+    print()
     print(audit["overall_conclusion"])
-    print("")
-    print("No cell-level labels were generated.")
+    print()
+    print("No training labels were generated.")
 
 
 if __name__ == "__main__":
