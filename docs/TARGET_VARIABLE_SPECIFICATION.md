@@ -95,7 +95,11 @@ Additional dated observations, valid-observation masks, predictor-availability r
 6. Acquisition, map-production and publication dates remain separate.
 7. Every label retains its source and observation time.
 
-## 8. Source registers reviewed
+## 8. Event catalogue methodology
+
+Event inclusion rules and the independent confidence criteria for event existence, mapped extent, event timing and observation timestamp are documented in [HISTORICAL_EVENT_CATALOGUE_METHODOLOGY.md](HISTORICAL_EVENT_CATALOGUE_METHODOLOGY.md). Observed events, documentary candidates and modelled scenarios are kept separate. Modelled return-period scenarios must never be treated as observed flood labels.
+
+## 9. Source registers reviewed
 
 - data/processed/flood_evidence/event_register.csv
 - data/processed/flood_evidence/evidence_classification.csv
@@ -104,5 +108,5 @@ Additional dated observations, valid-observation masks, predictor-availability r
 - data/processed/flood_evidence/source_metadata_register.csv
 
 Outputs:
-- data/processed/ml/historical_flood_event_catalogue.csv
+- data/processed/ml/task2_target_event_feasibility_catalogue.csv
 - data/processed/ml/target_feasibility_audit.json
