@@ -1,0 +1,116 @@
+{
+  "purpose": "Check whether EMSR314 footprint/source metadata provides individual image acquisition times or map/publication dates.",
+  "raw_data_modified": false,
+  "image_footprints": {
+    "file": "data/raw/EMSR314_02_extracted/EMSR314_02LOKOJA_DEL_v1_image_footprint_a.shp",
+    "crs": "EPSG:4326",
+    "feature_count": 3,
+    "fields": [
+      "obj_type",
+      "or_src_id",
+      "geometry"
+    ],
+    "records": [
+      {
+        "feature_number": 1,
+        "attributes": {
+          "obj_type": "Image Footprint",
+          "or_src_id": "1"
+        },
+        "geometry_type": "Polygon",
+        "geometry_bounds": [
+          6.277576629000066,
+          7.140814823000028,
+          7.277542596000046,
+          8.13833743500004
+        ]
+      },
+      {
+        "feature_number": 2,
+        "attributes": {
+          "obj_type": "Image Footprint",
+          "or_src_id": "2"
+        },
+        "geometry_type": "Polygon",
+        "geometry_bounds": [
+          6.642363132000071,
+          7.502769321000073,
+          7.116203419000044,
+          8.113985280000065
+        ]
+      },
+      {
+        "feature_number": 3,
+        "attributes": {
+          "obj_type": "Not Analysed - No data",
+          "or_src_id": "2"
+        },
+        "geometry_type": "Polygon",
+        "geometry_bounds": [
+          6.695891703000029,
+          7.728465796000023,
+          6.707822169000053,
+          7.785900611000045
+        ]
+      }
+    ]
+  },
+  "source_table": {
+    "file": "data/raw/EMSR314_02_extracted/EMSR314_02LOKOJA_DEL_v1_source.dbf",
+    "status": "read with dbfread",
+    "fields": [
+      "source_nam",
+      "src_date",
+      "source_tm",
+      "sensor_gsd",
+      "eventphase",
+      "src_id"
+    ],
+    "records": [
+      {
+        "source_nam": "Open Street Map",
+        "src_date": "Not Applicable",
+        "source_tm": "Not Applicable",
+        "sensor_gsd": "Not Applicable",
+        "eventphase": "Pre-event",
+        "src_id": "994"
+      },
+      {
+        "source_nam": "SRTM",
+        "src_date": "2009",
+        "source_tm": "Not Applicable",
+        "sensor_gsd": "Not Applicable",
+        "eventphase": "Pre-event",
+        "src_id": "991"
+      },
+      {
+        "source_nam": "Not Applicable",
+        "src_date": "Not Applicable",
+        "source_tm": "Not Applicable",
+        "sensor_gsd": "Not Applicable",
+        "eventphase": "Not Applicable",
+        "src_id": "997"
+      },
+      {
+        "source_nam": "Sentinel-2",
+        "src_date": "23/01/2018",
+        "source_tm": "09:53 UTC",
+        "sensor_gsd": "10 m",
+        "eventphase": "Pre-event",
+        "src_id": "1"
+      },
+      {
+        "source_nam": "COSMO-SkyMed",
+        "src_date": "20/09/2018",
+        "source_tm": "05:25 UTC",
+        "sensor_gsd": "5 m",
+        "eventphase": "Post-event",
+        "src_id": "2"
+      }
+    ],
+    "gdal_read_error": "'DataFrame' object has no attribute 'geometry'"
+  },
+  "metadata_text_hits_in_extracted_folder": [],
+  "metadata_text_hits_in_source_archive": [],
+  "interpretation_warning": "Do not assign a footprint date to the flood polygons unless the source attributes or official metadata explicitly link them."
+}
