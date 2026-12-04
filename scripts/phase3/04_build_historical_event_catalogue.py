@@ -436,17 +436,20 @@ def build_event_catalogue(inventory, event_2018):
             "event_end_date_utc": "unknown",
             "event_date_precision": (
                 "IOM/DTM field identification and assessment took place "
-                "4-8 September 2024; its report is dated 17 September 2024. "
-                "NEMA separately reported flood response activity in Lokoja "
-                "on 17 October, in a post dated 21 October. These report/"
-                "assessment dates are not event onset/end dates and are not "
-                "assumed to describe one continuous flood episode."
+                "4-8 September 2024; the report is dated 17 September 2024. "
+                "It identifies 56 flood-affected individuals in Lokoja. "
+                "NEMA separately documented a Lokoja visit on 17 October "
+                "and published the response update on 21 October. These "
+                "are separate reporting/assessment references, not verified "
+                "event onset/end dates; they are not assumed to be one "
+                "continuous flood episode."
             ),
             "event_reference_time_utc": "unknown",
             "observation_dates_utc": (
-                "2024-09-04 to 2024-09-08 (IOM/DTM field identification); "
+                "2024-09-04 to 2024-09-08 (IOM/DTM field assessment); "
                 "2024-09-17 (IOM report date); "
-                "2024-10-17 (NEMA visit date referenced in 21 October post)"
+                "2024-10-17 (NEMA Lokoja visit); "
+                "2024-10-21 (NEMA response update publication date)"
             ),
             "observation_time_confidence": "moderate for field/report dates only",
             "source_datasets": (
@@ -462,9 +465,10 @@ def build_event_catalogue(inventory, event_2018):
             ),
             "mapped_feature_count": "not available",
             "spatial_coverage": (
-                "IOM report identifies Lokoja E Ward / Ajara Quarters "
-                "(56 affected people); it does not supply a local "
-                "georeferenced inundation boundary."
+                "IOM/DTM map and report identify Lokoja, with 56 affected "
+                "individuals recorded for the state capital. The report "
+                "does not supply a local georeferenced inundation boundary "
+                "or confirm a specific Lokoja ward in the text."
             ),
             "source_mapping_method": (
                 "IOM/DTM field assessment with NEMA, KOSEMA and Nigerian "
@@ -482,13 +486,17 @@ def build_event_catalogue(inventory, event_2018):
                 "continuous event without further evidence."
             ),
             "known_limitations": (
-                "The reports establish flood impacts in Lokoja but not exact "
-                "event onset/end, satellite observation time, inundation "
-                "boundary or assessed-not-flooded coverage."
+                "IOM/DTM confirms impacts and 56 affected individuals in "
+                "Lokoja during its Kogi assessment, but no satellite "
+                "observation timestamp, local inundation polygon or "
+                "assessed-not-flooded coverage is supplied. NEMA's October "
+                "update is a separate response reference; its relationship "
+                "to the September assessment is not established."
             ),
             "source_references": (
                 "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/"
                 "Nigeria%20-%20Flood%20Assessment%20Report_Kogi%20State%2018%20september%202024_final.pdf; "
+                "https://logcluster.org/en/documents/nigeria-flood-situation-report-kogi-state-18-september-2024; "
                 "https://nema.gov.ng/kogi-state-government-has-appreciated-the-prompt-response-of-the-national-emergency-management-agency-nema-to-the-flood-situation-in-the-state/"
             ),
         },
@@ -625,7 +633,13 @@ def main():
         "event_records": len(catalogue),
         "local_observed_event_records": 2,
         "externally_documented_candidate_records": 3,
+        "event_evidence_counts": {
+            "observed_local_geospatial_records": 2,
+            "documentary_candidates": 3,
+            "modelled_scenarios_separate": len(scenarios),
+        },
         "model_scenario_records": len(scenarios),
+        "methodology_file": "docs/HISTORICAL_EVENT_CATALOGUE_METHODOLOGY.md",
         "2018_polygon_extent": extent_2018,
         "2012_dfo_wet_pixel_extent": extent_2012,
         "confidence_fields": [
