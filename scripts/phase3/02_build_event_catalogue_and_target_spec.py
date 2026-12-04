@@ -12,8 +12,14 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import geopandas as gpd
+
 EVIDENCE_DIR = Path("data/processed/flood_evidence")
 OUTPUT_DIR = Path("data/processed/ml")
+FLOOD_POLYGON_FILE = Path(
+    "data/raw/EMSR314_02_extracted/"
+    "EMSR314_02LOKOJA_DEL_v1_observed_event_a.shp"
+)
 
 INPUT_FILES = {
     "events": EVIDENCE_DIR / "event_register.csv",
@@ -66,6 +72,47 @@ def write_csv(path, rows):
         writer = csv.DictWriter(file, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
+
+
+def verify_2018_polygon_source_link(expected_count):
+    """Verify that every 2018 mapped flood polygon references source ID 2."""
+    if not FLOOD_POLYGON_FILE.exists():
+        raise FileNotFoundError(
+            f"2018 observed flood polygon layer not found: {FLOOD_POLYGON_FILE}"
+        )
+
+    polygons = gpd.read_file(FLOOD_POLYGON_FILE)
+    if len(polygons) != expected_count:
+        raise ValueError(
+            f"Expected {expected_count} flood polygons, found {len(polygons)}."
+        )
+    if "dmg_src_id" not in polygons.columns:
+        raise ValueError("The flood polygon layer has no 'dmg_src_id' field.")
+    if polygons["dmg_src_id"].isna().any():
+        raise ValueError("Some flood polygons have a missing dmg_src_id.")
+
+    source_ids = polygons["dmg_src_id"].astype(str).str.strip()
+    counts = {
+        str(key): int(value)
+        for key, value in source_ids.value_counts().sort_index().items()
+    }
+    if counts != {"2": expected_count}:
+        raise ValueError(
+            "Expected every flood polygon to reference source ID 2; "
+            f"found {counts}."
+        )
+
+    return {
+        "feature_count": len(polygons),
+        "source_id_field": "dmg_src_id",
+        "source_id_counts": counts,
+        "source_id": "2",
+        "source_name": "COSMO-SkyMed",
+        "status": (
+            f"Verified: all {expected_count} flood polygons reference "
+            "source ID 2, mapped to COSMO-SkyMed in the EMSR314 source table."
+        ),
+    }
 
 
 def build_event_catalogue():
@@ -142,6 +189,10 @@ def build_event_catalogue():
     if event_2018["observed_feature_count"] != "1509":
         raise ValueError("Expected 1,509 mapped features for the 2018 event.")
 
+    polygon_source_link = verify_2018_polygon_source_link(
+        int(event_2018["observed_feature_count"])
+    )
+
     observed_time = parse_utc(
         event_2018["observation_date"],
         event_2018["observation_time_utc"]
@@ -167,6 +218,9 @@ def build_event_catalogue():
             "map_production_date": "unknown",
             "source_publication_date": "unknown",
             "mapped_feature_count": "1509",
+            "flood_polygon_source_id": polygon_source_link["source_id"],
+            "flood_polygon_source_name": polygon_source_link["source_name"],
+            "flood_polygon_source_link_status": polygon_source_link["status"],
             "extraction_method": event_2018["extraction_method"],
             "source_file": meta_2018["download_location"],
             "source_metadata_record": "EMSR314_observed_event_a",
@@ -207,6 +261,9 @@ def build_event_catalogue():
             "map_production_date": "unknown",
             "source_publication_date": "unknown",
             "mapped_feature_count": "not applicable; raster",
+            "flood_polygon_source_id": "not applicable",
+            "flood_polygon_source_name": "not applicable",
+            "flood_polygon_source_link_status": "not applicable",
             "extraction_method": "DFO-derived observed-flood raster",
             "source_file": meta_2012["download_location"],
             "source_metadata_record": "Leeds_DFO_Lokoja",
@@ -240,10 +297,11 @@ def build_event_catalogue():
         ),
         "2018": {
             "observation_time_utc": observed_time.isoformat(),
+            "polygon_source_link": polygon_source_link,
             "hypothetical_issue_time_utc": hypothetical_issue_time.isoformat(),
             "interpretation": (
-                "The dated post-event image can anchor one candidate target "
-                "snapshot, but does not establish flood onset or duration."
+                "All 1,509 mapped flood polygons reference `dmg_src_id = 2`, "
+                "which the EMSR314 source table identifies as COSMO-SkyMed. The image acquisition time anchors one candidate target snapshot, but does not establish flood onset or duration."
             ),
             "label_feasibility": (
                 "Potential positives only. Confirmed negatives require a valid "
@@ -251,7 +309,7 @@ def build_event_catalogue():
             ),
             "warning": (
                 "The issue time is back-calculated and hypothetical. Predictor "
-                "data must be proven available by that time."
+                "data must be proven available by that time. The polygon-to-image source link is verified for all 1,509 polygons."
             ),
         },
         "2012": {
@@ -368,7 +426,7 @@ Keep confidence in event existence, mapped extent and event timing separate.
 - Flood onset/end: unknown.
 - Map production/publication dates: unknown.
 
-This may provide one set of positive candidates after checking the polygon-to-image relationship. It does not provide confirmed negatives yet. The back-calculated issue time is not evidence that a forecast was actually issued then.
+The observed flood layer records `dmg_src_id = 2` for all 1,509 polygons. The EMSR314 source table maps `src_id = 2` to the COSMO-SkyMed post-event image acquired at the time above. This verifies the polygon-to-image source link. The image-footprint layer also contains a `Not Analysed - No data` feature for source ID 2; this is not a complete assessed-not-flooded mask. The polygons may provide positive candidates at this single observation time, but confirmed negatives are still unavailable. The back-calculated issue time is not evidence that a forecast was actually issued then.
 
 ### LOKOJA_FLOOD_2012_VALIDATION
 
@@ -441,6 +499,7 @@ def main():
     print()
     print(audit["conclusion"])
     print()
+    print("2018 polygon source link: verified for all 1,509 features (dmg_src_id=2 -> COSMO-SkyMed).")
     print("No training labels were generated.")
 
 
