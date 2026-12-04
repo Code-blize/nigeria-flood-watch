@@ -29,7 +29,7 @@ INPUT_FILES = {
     "metadata": EVIDENCE_DIR / "source_metadata_register.csv",
 }
 
-CATALOGUE_FILE = OUTPUT_DIR / "historical_flood_event_catalogue.csv"
+CATALOGUE_FILE = OUTPUT_DIR / "task2_target_event_feasibility_catalogue.csv"
 AUDIT_FILE = OUTPUT_DIR / "target_feasibility_audit.json"
 SPEC_FILE = Path("docs/TARGET_VARIABLE_SPECIFICATION.md")
 
@@ -467,7 +467,7 @@ Additional dated observations, valid-observation masks, predictor-availability r
 - data/processed/flood_evidence/source_metadata_register.csv
 
 Outputs:
-- data/processed/ml/historical_flood_event_catalogue.csv
+- data/processed/ml/task2_target_event_feasibility_catalogue.csv
 - data/processed/ml/target_feasibility_audit.json
 """
 
