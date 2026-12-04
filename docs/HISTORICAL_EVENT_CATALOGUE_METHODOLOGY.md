@@ -93,7 +93,7 @@ The Task 3 builder creates five event records and two separate evidence register
 ### Observed flood evidence
 
 - **2018 — EMSR314:** local observed flood delineation. All 1,509 local flood polygons have `dmg_src_id=2`, linked by the EMSR314 source table to the COSMO-SkyMed image acquired on 20 September 2018 at 05:25 UTC. Copernicus reports that the Niger and Benue overflowed after heavy rain on 17 September 2018. EMSR314 activation occurred on 18 September 2018 at 21:27 UTC; activation is not treated as the flood onset. The flood end date remains unknown. Copernicus reports 15,466.6 ha (about 154 km²) for the Lokoja delineation; the local polygon-union area is calculated separately.
-- **2012 — Leeds/DFO:** local observed-flood raster. Only the broad imagery period 15 September–29 October 2012 is known; individual pixel observation dates are unavailable. The script measures value-1 wet-coded pixels only. Zero/masked pixels do not establish dry conditions.
+- **2012 — Leeds/DFO:** local observed-flood raster. Only the broad imagery period 15 September–29 October 2012 is known; individual pixel observation dates are unavailable. The script measures value-1 wet-coded pixels across the **entire source raster extent**, without clipping to Lokoja LGA or a smaller event AOI. Zero/masked pixels do not establish dry conditions. The resulting area is therefore a raster-wide wet-pixel measurement, not a verified Lokoja event flood area; its scope is recorded in the catalogue and quality JSON.
 
 ### Documentary event candidates
 
