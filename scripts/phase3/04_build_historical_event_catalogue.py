@@ -4,9 +4,9 @@ Build the Phase 3 historical flood-event catalogue and separate model scenarios.
 Run from the repository root:
     python scripts/phase3/04_build_historical_event_catalogue.py
 
-The script uses local evidence registers, measures the local mapped extents where
-possible, and keeps externally documented event candidates separate from local
-geospatial observations. It does not generate training labels.
+The script combines local project evidence with explicitly labelled documentary
+candidates. It measures mapped areas only where local geospatial data support
+the calculation. It does not create 72-hour training labels.
 """
 
 import csv
@@ -69,9 +69,7 @@ def verify_local_evidence_registers():
     classification_map = {
         row["source_name"]: row["classification"] for row in classifications
     }
-    association_map = {
-        row["source_name"]: row for row in associations
-    }
+    association_map = {row["source_name"]: row for row in associations}
 
     required = {
         "EMSR314_observed_event_a",
@@ -86,11 +84,15 @@ def verify_local_evidence_registers():
     }
     missing = sorted(required - inventory_names)
     if missing:
-        raise ValueError(f"Missing expected sources in flood evidence inventory: {missing}")
+        raise ValueError(
+            f"Missing expected sources in flood evidence inventory: {missing}"
+        )
 
     for source in ("EMSR314_observed_event_a", "Leeds_DFO_Lokoja"):
         if classification_map.get(source) != "Observed flood evidence":
-            raise ValueError(f"{source} is not classified as observed flood evidence.")
+            raise ValueError(
+                f"{source} is not classified as observed flood evidence."
+            )
         if source not in association_map:
             raise ValueError(f"{source} has no source-event association record.")
 
@@ -100,10 +102,8 @@ def verify_local_evidence_registers():
     )
     if event_2018 is None:
         raise ValueError("LOKOJA_FLOOD_2018 is missing from event_register.csv.")
-    if event_2018["observed_feature_count"] != "1509":
-        raise ValueError("The 2018 event register no longer reports 1,509 features.")
 
-    return inventory, classification_map, association_map
+    return inventory, classification_map, association_map, event_2018
 
 
 def measure_2018_polygon_extent(expected_count):
@@ -122,6 +122,8 @@ def measure_2018_polygon_extent(expected_count):
         )
     if "dmg_src_id" not in polygons.columns:
         raise ValueError("2018 observed flood layer has no dmg_src_id field.")
+    if polygons["dmg_src_id"].isna().any():
+        raise ValueError("At least one 2018 flood polygon has no dmg_src_id.")
 
     source_ids = polygons["dmg_src_id"].astype(str).str.strip()
     source_counts = {
@@ -130,8 +132,8 @@ def measure_2018_polygon_extent(expected_count):
     }
     if source_counts != {"2": expected_count}:
         raise ValueError(
-            "The 2018 flood polygon source link has changed. "
-            f"Expected source ID 2 for every feature; found {source_counts}."
+            "Expected every 2018 flood polygon to reference source ID 2; "
+            f"found {source_counts}."
         )
 
     projected = polygons.to_crs(PROJECTED_CRS)
@@ -140,8 +142,9 @@ def measure_2018_polygon_extent(expected_count):
 
     return {
         "status": (
-            f"Verified: all {expected_count} polygons have dmg_src_id=2 "
-            "and link to COSMO-SkyMed. Area is the projected polygon union."
+            f"Verified: all {expected_count} polygons have dmg_src_id=2, "
+            "linked to COSMO-SkyMed in the EMSR314 source table. "
+            "Local area is the projected polygon union."
         ),
         "feature_count": len(polygons),
         "source_id_counts": source_counts,
@@ -154,22 +157,26 @@ def measure_2012_wet_pixel_area():
         return {
             "status": "not calculated; local DFO raster not found",
             "wet_pixel_count": None,
+            "projected_wet_pixel_count": None,
             "wet_pixel_area_km2": None,
         }
 
     with rasterio.open(DFO_2012_FILE) as src:
-        values = src.read(1)
-        wet_mask = (values == 1).astype(np.uint8)
+        values = src.read(1, masked=True)
+        wet_mask = (
+            (~np.ma.getmaskarray(values)) & (np.asarray(values) == 1)
+        ).astype(np.uint8)
         wet_pixel_count = int(np.count_nonzero(wet_mask))
 
         if src.crs is None:
             return {
                 "status": "not calculated; source raster has no CRS",
                 "wet_pixel_count": wet_pixel_count,
+                "projected_wet_pixel_count": None,
                 "wet_pixel_area_km2": None,
             }
 
-        transform, width, height = calculate_default_transform(
+        dst_transform, width, height = calculate_default_transform(
             src.crs,
             PROJECTED_CRS,
             src.width,
@@ -183,23 +190,22 @@ def measure_2012_wet_pixel_area():
             destination=projected_mask,
             src_transform=src.transform,
             src_crs=src.crs,
-            dst_transform=transform,
-            dst_crs=PROJECTED_CRS,
             src_nodata=0,
+            dst_transform=dst_transform,
+            dst_crs=PROJECTED_CRS,
             dst_nodata=0,
             resampling=Resampling.nearest,
         )
 
-        pixel_area_m2 = abs(transform.a * transform.e)
+        pixel_area_m2 = abs(dst_transform.a * dst_transform.e)
         projected_wet_count = int(np.count_nonzero(projected_mask == 1))
         wet_area_km2 = projected_wet_count * pixel_area_m2 / 1_000_000
 
     return {
         "status": (
             "Area of value-1 pixels after nearest-neighbour reprojection to "
-            "EPSG:32632. This is wet-coded pixel area only; it is not a "
-            "complete assessed flood extent because zero and unobserved "
-            "pixels cannot be distinguished."
+            "EPSG:32632. Zero and masked pixels are excluded and are not "
+            "treated as confirmed dry observations."
         ),
         "wet_pixel_count": wet_pixel_count,
         "projected_wet_pixel_count": projected_wet_count,
@@ -207,10 +213,11 @@ def measure_2012_wet_pixel_area():
     }
 
 
-def build_event_catalogue(inventory):
+def build_event_catalogue(inventory, event_2018):
     inventory_map = {row["source_name"]: row for row in inventory}
-
-    extent_2018 = measure_2018_polygon_extent(1509)
+    extent_2018 = measure_2018_polygon_extent(
+        int(event_2018["observed_feature_count"])
+    )
     extent_2012 = measure_2012_wet_pixel_area()
 
     rows = [
@@ -224,8 +231,9 @@ def build_event_catalogue(inventory):
             "event_start_date_utc": "unknown",
             "event_end_date_utc": "unknown",
             "event_date_precision": (
-                "Official EMSR activation metadata records event reference "
-                "time 2018-09-18 17:00 UTC; this is not a verified onset time."
+                "Copernicus records an event reference time of "
+                "2018-09-18 17:00 UTC. This is a catalogue event-time "
+                "reference, not a verified onset or end time."
             ),
             "event_reference_time_utc": "2018-09-18T17:00:00+00:00",
             "observation_dates_utc": "2018-09-20T05:25:00+00:00",
@@ -234,21 +242,27 @@ def build_event_catalogue(inventory):
                 "EMSR314_observed_event_a; EMSR314_COSMO_SkyMed; "
                 "EMSR314_Sentinel2; EMSR314_Image_Footprint"
             ),
-            "mapped_area_km2": "154.666 (official Copernicus map-reported area); "
-                + str(extent_2018["union_area_km2"]),
-            "mapped_area_basis": (
-                "First value is the official 15,466.6 ha Lokoja delineation "
-                "area. Second value is the independently calculated union "
-                "of the local 1,509 flood polygons in EPSG:32632, km2."
+            "official_reported_mapped_area_km2": "154.666",
+            "local_computed_area_km2": (
+                str(extent_2018["union_area_km2"])
+                if extent_2018["union_area_km2"] is not None
+                else "not calculated"
             ),
-            "mapped_feature_count": "1509",
+            "mapped_area_method": (
+                "Official reported Lokoja delineation area: 15,466.6 ha "
+                "(154.666 km2). Local computed area is the union of the "
+                "1,509 mapped polygons projected to EPSG:32632; values "
+                "are intentionally stored separately."
+            ),
+            "mapped_feature_count": str(extent_2018["feature_count"] or "not verified"),
             "spatial_coverage": (
-                "EMSR314 AOI 02 and observed flood polygon footprint; "
+                "EMSR314 AOI 02; observed flood polygons bounds: "
                 + str(inventory_map["EMSR314_observed_event_a"]["bounds"])
             ),
             "source_mapping_method": (
                 "Copernicus EMSR314 Delineation v1; semi-automatic extraction "
-                "from post-event COSMO-SkyMed imagery."
+                "from post-event COSMO-SkyMed imagery. All local flood "
+                "polygons have dmg_src_id=2."
             ),
             "event_existence_confidence": "high",
             "mapped_extent_confidence": "moderate",
@@ -263,9 +277,9 @@ def build_event_catalogue(inventory):
                 "Do not assign negatives outside a verified assessed mask."
             ),
             "known_limitations": (
-                "Flood onset and end are unknown. Map production and publication "
-                "dates are not recorded. The image footprint contains a "
-                "Not Analysed - No data feature; it is not a full dry-area mask. "
+                "Flood onset and end are unknown. Map production/publication "
+                "dates are not recorded. The footprint layer contains a "
+                "Not Analysed - No data feature, not a complete dry-area mask. "
                 + extent_2018["status"]
             ),
             "source_references": (
@@ -293,20 +307,25 @@ def build_event_catalogue(inventory):
             "observation_dates_utc": "2012-09-15 to 2012-10-29 (broad period)",
             "observation_time_confidence": "low",
             "source_datasets": "Leeds_DFO_Lokoja",
-            "mapped_area_km2": (
+            "official_reported_mapped_area_km2": "not reported",
+            "local_computed_area_km2": (
                 str(extent_2012["wet_pixel_area_km2"])
                 if extent_2012["wet_pixel_area_km2"] is not None
                 else "not calculated"
             ),
-            "mapped_area_basis": (
-                "Area of value-1 wet-coded pixels only after reprojection "
-                "to EPSG:32632. It is not a complete assessed area; zero "
-                "pixels may be dry or unobserved/no-data. "
-                + extent_2012["status"]
+            "mapped_area_method": (
+                "Local calculation of value-1 wet-coded pixels only, "
+                "nearest-neighbour reprojected to EPSG:32632. It is not a "
+                "complete assessed flood extent because zero/masked pixels "
+                "cannot be confirmed dry."
             ),
-            "mapped_feature_count": "raster; pixel count reported in QC JSON",
+            "mapped_feature_count": (
+                str(extent_2012["wet_pixel_count"])
+                if extent_2012["wet_pixel_count"] is not None
+                else "not calculated"
+            ),
             "spatial_coverage": (
-                "DFO raster extent; "
+                "DFO raster bounds: "
                 + str(inventory_map["Leeds_DFO_Lokoja"]["bounds"])
             ),
             "source_mapping_method": (
@@ -318,13 +337,13 @@ def build_event_catalogue(inventory):
             "event_timing_confidence": "low",
             "target_72h_suitability": "not suitable for exact 72-hour labels",
             "permitted_use": (
-                "Historical flood context and cautious review of wet-coded "
-                "pixels. Do not use zero pixels as confirmed negatives or "
-                "assign exact 72-hour labels from the broad imagery period."
+                "Historical flood context and cautious analysis of wet-coded "
+                "pixels. Do not use zero/masked pixels as confirmed negatives "
+                "or assign exact 72-hour labels from the broad imagery period."
             ),
             "known_limitations": (
-                "Individual observation dates are unavailable. Raster value "
-                "1 indicates wet; value 0 cannot be separated reliably into "
+                "Individual observation dates unavailable. Raster value 1 "
+                "indicates wet; value 0 cannot be separated reliably into "
                 "dry and unobserved/no-data. "
                 + extent_2012["status"]
             ),
@@ -333,59 +352,81 @@ def build_event_catalogue(inventory):
         {
             "event_id": "LOKOJA_FLOOD_2022_CANDIDATE",
             "event_name": "Lokoja 2022 riverine flood",
-            "location_aoi": "Lokoja and surrounding communities, Kogi State, Nigeria",
+            "location_aoi": (
+                "Lokoja and surrounding riverine communities, "
+                "Kogi State, Nigeria"
+            ),
             "event_type": "Riverine flood",
             "record_status": (
                 "externally documented event candidate; no local geospatial "
                 "flood layer in the current inventory"
             ),
             "evidence_class": "External documentary flood evidence",
-            "event_start_date_utc": "unknown",
+            "event_start_date_utc": "2022-09-24 (reported occurrence date)",
             "event_end_date_utc": "unknown",
             "event_date_precision": (
-                "NEMA field assessment dated 25 September 2022; Kogi State "
-                "Government statement dated 1 October 2022. Report dates are "
-                "not event onset or end dates."
+                "KONGONET rapid assessment reports the Niger and Benue "
+                "overflowing their banks around Lokoja on the night of "
+                "24 September 2022. NEMA documented a field assessment on "
+                "25 September. These are documentary dates, not satellite "
+                "acquisition timestamps."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": "2022-09-25 (NEMA assessment); 2022-10-01 (state report)",
-            "observation_time_confidence": "moderate for report/assessment dates only",
-            "source_datasets": "NEMA Lokoja flood assessment; Kogi State Government flood statement",
-            "mapped_area_km2": "not available",
-            "mapped_area_basis": "No georeferenced flood polygon or raster is in the current project inventory.",
+            "observation_dates_utc": (
+                "2022-09-25 (NEMA field assessment); "
+                "2022-10-03 onward (KONGONET community assessment visits)"
+            ),
+            "observation_time_confidence": "moderate for field/report dates only",
+            "source_datasets": (
+                "NEMA Lokoja assessment; KONGONET flood impact assessment; "
+                "Kogi State Government statement; GDACS event record"
+            ),
+            "official_reported_mapped_area_km2": "not available",
+            "local_computed_area_km2": "not available",
+            "mapped_area_method": (
+                "No georeferenced flood polygon/raster for this episode is "
+                "present in the local project inventory."
+            ),
             "mapped_feature_count": "not available",
             "spatial_coverage": (
-                "Documented affected areas around Lokoja; no mapped boundary "
-                "available in the local project inventory."
+                "Reports identify affected areas around Lokoja, including "
+                "Kabawa, Sarkin Noma, Adankolo, Gaduma and Ganaja; no "
+                "georeferenced inundation boundary available locally."
             ),
             "source_mapping_method": (
-                "NEMA on-the-spot field assessment and state-level reporting; "
-                "no satellite delineation identified in the current inventory."
+                "NEMA field assessment and KONGONET on-the-ground impact "
+                "assessment; not a satellite delineation."
             ),
             "event_existence_confidence": "high",
             "mapped_extent_confidence": "low",
-            "event_timing_confidence": "low",
+            "event_timing_confidence": "moderate",
             "target_72h_suitability": "not currently suitable for supervised labels",
             "permitted_use": (
-                "Independent event candidate for future imagery acquisition, "
-                "hydrological review and chronological evaluation after a "
-                "dated flood extent and valid observation mask are obtained."
+                "Independent riverine event candidate for future dated "
+                "satellite mapping, hydrological review and event-level "
+                "evaluation after georeferenced flood extents and valid "
+                "observation coverage are obtained."
             ),
             "known_limitations": (
-                "Event existence is documented, but exact onset/end, mapped "
-                "area, image acquisition time and cell-level valid coverage "
-                "are not available in the current local inventory."
+                "Exact onset time/end date, mapped area, satellite observation "
+                "timestamp and cell-level valid coverage are unavailable in "
+                "the current project inventory."
             ),
             "source_references": (
                 "https://nema.gov.ng/nema-abuja-operations-office-carries-out-on-the-spot-assessment-of-flood-affected-areas-around-lokoja-kogi-state/; "
-                "https://kogistate.gov.ng/62-years-independence-day-celebrations-extraordinary-statements-of-gov-yahaya-bello/"
+                "https://www.recefnigeria.org/docs/Report%20of%20KONGONET%20Flood%20assessment.pdf; "
+                "https://kogistate.gov.ng/62-years-independence-day-celebrations-extraordinary-statements-of-gov-yahaya-bello/; "
+                "https://gdacs.org/Floods/report.aspx?detail=true&episodeid=3&eventid=1101659&eventtype=FL"
             ),
         },
         {
             "event_id": "LOKOJA_FLOOD_2024_CANDIDATE",
-            "event_name": "Lokoja 2024 flood-season impacts",
-            "location_aoi": "Lokoja, Kogi State, Nigeria; riverine communities",
-            "event_type": "Riverine flood / high river conditions",
+            "event_name": "Lokoja 2024 flood impacts documented by IOM and NEMA",
+            "location_aoi": (
+                "Lokoja LGA, Kogi State, Nigeria; Lokoja E Ward / "
+                "Ajara Quarters identified in IOM assessment"
+            ),
+            "event_type": "Flood; mechanism not specified in the cited reports",
             "record_status": (
                 "externally documented event candidate; no local geospatial "
                 "flood layer in the current inventory"
@@ -394,43 +435,61 @@ def build_event_catalogue(inventory):
             "event_start_date_utc": "unknown",
             "event_end_date_utc": "unknown",
             "event_date_precision": (
-                "NEMA report published 21 October 2024 refers to flood impacts, "
-                "displaced residents and response activity in/around Lokoja; "
-                "the report also references 17 October. These are reporting "
-                "dates, not event onset/end."
+                "IOM/DTM field identification and assessment took place "
+                "4-8 September 2024; its report is dated 17 September 2024. "
+                "NEMA separately reported flood response activity in Lokoja "
+                "on 17 October, in a post dated 21 October. These report/"
+                "assessment dates are not event onset/end dates and are not "
+                "assumed to describe one continuous flood episode."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": "2024-10-17 (date referenced in NEMA report); 2024-10-21 (publication/response report)",
-            "observation_time_confidence": "moderate for report dates only",
-            "source_datasets": "NEMA Lokoja flood-response report",
-            "mapped_area_km2": "not available",
-            "mapped_area_basis": "No georeferenced flood polygon or raster is in the current project inventory.",
+            "observation_dates_utc": (
+                "2024-09-04 to 2024-09-08 (IOM/DTM field identification); "
+                "2024-09-17 (IOM report date); "
+                "2024-10-17 (NEMA visit date referenced in 21 October post)"
+            ),
+            "observation_time_confidence": "moderate for field/report dates only",
+            "source_datasets": (
+                "IOM/DTM Flood Situation Report — Kogi State; "
+                "NEMA Lokoja flood-response update"
+            ),
+            "official_reported_mapped_area_km2": "not available",
+            "local_computed_area_km2": "not available",
+            "mapped_area_method": (
+                "IOM report identifies affected LGAs, ward and settlement "
+                "and affected population, but does not provide a flood "
+                "inundation polygon for model labels."
+            ),
             "mapped_feature_count": "not available",
             "spatial_coverage": (
-                "Flood-affected communities and IDP support around Lokoja; "
-                "specific inundation boundary not supplied in the cited report."
+                "IOM report identifies Lokoja E Ward / Ajara Quarters "
+                "(56 affected people); it does not supply a local "
+                "georeferenced inundation boundary."
             ),
             "source_mapping_method": (
-                "NEMA field response and situation reporting; no local "
-                "satellite flood delineation identified in the inventory."
+                "IOM/DTM field assessment with NEMA, KOSEMA and Nigerian "
+                "Red Cross partners; NEMA response reporting. Not a "
+                "satellite flood delineation."
             ),
             "event_existence_confidence": "high",
             "mapped_extent_confidence": "low",
             "event_timing_confidence": "low",
             "target_72h_suitability": "not currently suitable for supervised labels",
             "permitted_use": (
-                "Independent event candidate for future imagery acquisition "
-                "and chronological evaluation after dated inundation mapping "
-                "and valid observation coverage are obtained."
+                "Documented Lokoja flood impact candidate for future "
+                "satellite-data acquisition and chronology review. Do not "
+                "assume the September and October reports refer to one "
+                "continuous event without further evidence."
             ),
             "known_limitations": (
-                "The reporting establishes flood impacts and response in "
-                "Lokoja but not the exact event start/end, cell-level extent, "
-                "observation timestamp or assessed-not-flooded coverage."
+                "The reports establish flood impacts in Lokoja but not exact "
+                "event onset/end, satellite observation time, inundation "
+                "boundary or assessed-not-flooded coverage."
             ),
             "source_references": (
-                "https://nema.gov.ng/kogi-state-government-has-appreciated-the-prompt-response-of-the-national-emergency-management-agency-nema-to-the-flood-situation-in-the-state/; "
-                "https://nema.gov.ng/situation-reports/"
+                "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/"
+                "Nigeria%20-%20Flood%20Assessment%20Report_Kogi%20State%2018%20september%202024_final.pdf; "
+                "https://nema.gov.ng/kogi-state-government-has-appreciated-the-prompt-response-of-the-national-emergency-management-agency-nema-to-the-flood-situation-in-the-state/"
             ),
         },
         {
@@ -446,42 +505,53 @@ def build_event_catalogue(inventory):
             "event_start_date_utc": "unknown",
             "event_end_date_utc": "unknown",
             "event_date_precision": (
-                "IOM DTM snapshot dated 25 September 2025 and joint rapid "
-                "assessment/report dated 27 September 2025; these are report "
-                "dates, not confirmed incident onset/end."
+                "IOM/DTM snapshot date is 25 September 2025 and the joint "
+                "rapid assessment is dated 27 September 2025; neither date "
+                "establishes incident onset or end."
             ),
             "event_reference_time_utc": "unknown",
-            "observation_dates_utc": "2025-09-25 (snapshot); 2025-09-27 (assessment/report)",
-            "observation_time_confidence": "moderate for report dates only",
-            "source_datasets": "IOM Displacement Tracking Matrix joint rapid flood assessment",
-            "mapped_area_km2": "not available",
-            "mapped_area_basis": "The report describes affected people and infrastructure, not a georeferenced flood footprint.",
+            "observation_dates_utc": (
+                "2025-09-25 (IOM/DTM snapshot); "
+                "2025-09-27 (joint rapid assessment)"
+            ),
+            "observation_time_confidence": "moderate for assessment/report dates only",
+            "source_datasets": "IOM/DTM Nigeria Joint Flood Situation Report — Kogi State",
+            "official_reported_mapped_area_km2": "not available",
+            "local_computed_area_km2": "not available",
+            "mapped_area_method": (
+                "Report describes affected people, houses and farmland; "
+                "no georeferenced flood inundation footprint is supplied."
+            ),
             "mapped_feature_count": "not available",
             "spatial_coverage": (
-                "One affected community in Oworo Ward, Lokoja LGA; no "
-                "inundation polygon/raster supplied in the cited report."
+                "One affected community in Oworo Ward, Lokoja LGA; "
+                "no local inundation polygon/raster in the current inventory."
             ),
             "source_mapping_method": (
-                "Joint rapid assessment with KOSEMA, Red Cross and other "
-                "local agencies; no remote-sensing flood delineation."
+                "Joint rapid assessment coordinated by IOM/DTM with KOSEMA, "
+                "Nigerian Red Cross and other state agencies; not a "
+                "satellite flood delineation."
             ),
             "event_existence_confidence": "high",
             "mapped_extent_confidence": "low",
             "event_timing_confidence": "low",
-            "target_72h_suitability": "not currently suitable for supervised labels",
+            "target_72h_suitability": (
+                "not suitable for current riverine supervised labels; "
+                "candidate only if model scope includes flash floods"
+            ),
             "permitted_use": (
-                "Candidate independent/local flash-flood event for future "
-                "field and satellite data collection. Keep separate from "
-                "riverine flood events unless the target scope explicitly "
-                "includes both flood mechanisms."
+                "Candidate event for future field/satellite data collection. "
+                "Keep separate from riverine flood events unless the model "
+                "scope is explicitly broadened to include flash flooding."
             ),
             "known_limitations": (
-                "The incident date and geospatial inundation boundary are "
-                "not established by the report metadata; it is a local flash "
+                "Incident onset/end and geospatial inundation boundary are "
+                "not established by the report metadata. This is a flash "
                 "flood, not automatically comparable to the riverine events."
             ),
             "source_references": (
-                "https://dtm.iom.int/reports/nigeria-joint-flood-situation-report-kogi-state-27-september-2025"
+                "https://dtm.iom.int/reports/"
+                "nigeria-joint-flood-situation-report-kogi-state-27-september-2025"
             ),
         },
     ]
@@ -507,7 +577,9 @@ def build_model_scenario_register(classification_map, association_map):
                 f"{source_name} is not classified as modelled flood hazard."
             )
         if source_name not in association_map:
-            raise ValueError(f"{source_name} has no source-event association.")
+            raise ValueError(
+                f"{source_name} has no source-event association."
+            )
 
         for period in return_periods.split(";"):
             rows.append({
@@ -532,11 +604,13 @@ def build_model_scenario_register(classification_map, association_map):
 
 
 def main():
-    inventory, classification_map, association_map = (
+    inventory, classification_map, association_map, event_2018 = (
         verify_local_evidence_registers()
     )
 
-    catalogue, extent_2018, extent_2012 = build_event_catalogue(inventory)
+    catalogue, extent_2018, extent_2012 = build_event_catalogue(
+        inventory, event_2018
+    )
     scenarios = build_model_scenario_register(
         classification_map, association_map
     )
@@ -554,9 +628,17 @@ def main():
         "model_scenario_records": len(scenarios),
         "2018_polygon_extent": extent_2018,
         "2012_dfo_wet_pixel_extent": extent_2012,
+        "confidence_fields": [
+            "event_existence_confidence",
+            "mapped_extent_confidence",
+            "event_timing_confidence",
+            "observation_time_confidence",
+        ],
         "important_separation": (
-            "Modelled return-period scenarios are stored in a separate "
-            "register and are not observed flood events or training labels."
+            "Observed flood records and externally documented candidate "
+            "events are in the historical event catalogue. Modelled "
+            "return-period scenarios are in a separate register and are "
+            "not observed flood events or training labels."
         ),
         "label_generation": "No training labels generated by this script.",
         "additional_evidence_needed": [
