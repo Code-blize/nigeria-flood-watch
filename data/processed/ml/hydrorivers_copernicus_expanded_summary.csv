@@ -1,0 +1,5 @@
+copernicus_feature_index,river_name,polygon_area_km2,nearest_HydroRIVERS_distance_m,intersecting_HydroRIVERS_reaches,intersecting_MAIN_RIV_ids,reaches_within_100m,reaches_within_250m,reaches_within_500m,reaches_within_1000m,reaches_within_2000m,reaches_within_5000m,reaches_within_10000m
+0,Benue,0.17079627787629303,0.0,1,10877687,1,1,1,1,3,3,21
+1,Benue,0.19798768928431784,931.492547137455,0,,0,0,0,1,2,5,25
+2,Benue,24.482839557900835,0.0,10,10877687,12,14,16,18,26,41,73
+3,Niger,25.73925243744818,0.0,15,10877687,15,17,17,17,21,36,66

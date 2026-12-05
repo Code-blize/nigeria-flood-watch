@@ -1,0 +1,48 @@
+{
+  "feature_name": "distance_to_hydrorivers_channel_m",
+  "definition": "Euclidean distance from each 100 m grid-cell centroid to the nearest mapped HydroRIVERS line in the selected local candidate network.",
+  "unit": "m",
+  "grid": "data/processed/ml/candidate_grids/grid_100m.gpkg",
+  "source_network": "data/processed/ml/features/static/lokoja_hydrorivers_5km_buffer_candidate.gpkg",
+  "source_dataset": "HydroRIVERS v1.0 Africa",
+  "source_crs": "EPSG:4326",
+  "processing_crs": "EPSG:32632",
+  "source_native_resolution": "15 arc-seconds (~500 m)",
+  "distance_method": "GeoPandas sjoin_nearest using projected line geometry",
+  "representative_point": "100 m grid-cell centroid",
+  "selected_network_rule": "HydroRIVERS reaches intersecting exact 5 km buffer around union of prediction grid cells",
+  "tie_rule": "If multiple reaches have equal nearest distance, retain the lowest HYRIV_ID for deterministic one-row-per-cell output.",
+  "grid_cell_count": 320626,
+  "output_row_count": 320626,
+  "unique_cell_ids": 320626,
+  "valid_distance_count": 320626,
+  "minimum_distance_m": 0.0017879061219442988,
+  "maximum_distance_m": 4166.696240805582,
+  "mean_distance_m": 1264.3588755712387,
+  "median_distance_m": 1129.8134872753512,
+  "distance_percentiles_m": {
+    "2": 40.27175224921497,
+    "25": 527.1365797023317,
+    "50": 1129.8134872753512,
+    "75": 1888.0140792979669,
+    "98": 3207.699334652287
+  },
+  "cells_within_100m": 15703,
+  "cells_within_500m": 76144,
+  "cells_within_1000m": 144207,
+  "cells_within_2000m": 250260,
+  "cells_within_5000m": 320626,
+  "nearest_MAIN_RIV_ids": [
+    10877687
+  ],
+  "nearest_HYRIV_ID_count": 232,
+  "created_at_utc": "2026-12-05T16:59:19.994614+00:00",
+  "output_csv": "data/processed/ml/features/static/distance_to_hydrorivers_channel_m.csv",
+  "limitations": [
+    "HydroRIVERS is a candidate major-channel network, not a complete local waterway inventory.",
+    "The source hydrography is approximately 500 m resolution.",
+    "Small streams may be absent from HydroRIVERS.",
+    "Distances are to mapped channel lines, not riverbanks or water-surface edges.",
+    "The nearest mapped reach is not proof of the hydrologically connected or dominant river affecting a cell."
+  ]
+}
