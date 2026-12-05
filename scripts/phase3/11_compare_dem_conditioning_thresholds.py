@@ -190,7 +190,7 @@ def main() -> None:
         "full_fill_sentinel": -1.0,
         "interpretation": (
             "For positive max_depth values, depressions with pour-point depth "
-            "greater than the threshold are retained as pits. "
+            "greater than or equal to the threshold are retained as pits. "
             "A negative value fully fills depressions."
         ),
         "minimum_reported_change_m": 0.01,
