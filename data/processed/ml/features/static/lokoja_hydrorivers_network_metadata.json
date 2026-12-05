@@ -1,0 +1,39 @@
+{
+  "dataset": "HydroRIVERS v1.0 Africa",
+  "provider_project": "HydroSHEDS / WWF",
+  "source_path": "data/raw/hydrorivers/extracted/HydroRIVERS_v10_af_shp/HydroRIVERS_v10_af.shp",
+  "source_crs": "EPSG:4326",
+  "output_crs": "EPSG:32632",
+  "source_grid_resolution": "15 arc-seconds (~500 m at equator)",
+  "source_selection_criteria": "Upstream catchment area >10 km2 OR long-term average natural discharge >0.1 m3/s, or both",
+  "study_grid": "data/processed/ml/candidate_grids/grid_100m.gpkg",
+  "buffer_distance_m": 5000,
+  "selection_method": "Full HydroRIVERS reaches whose geometries intersect the exact 5 km buffer around the union of the candidate 100 m grid cells",
+  "bbox_prefilter_wgs84": [
+    6.066930000027401,
+    7.684785646340056,
+    6.837649891735321,
+    8.78431033438231
+  ],
+  "candidate_reaches_read": 622,
+  "selected_reaches": 334,
+  "unique_HYRIV_ID": 334,
+  "unique_MAIN_RIV": 1,
+  "selected_MAIN_RIV_ids": [
+    10877687
+  ],
+  "reaches_intersecting_grid": 209,
+  "retrieved_or_processed_at_utc": "2026-12-05T16:56:29.084772+00:00",
+  "outputs": {
+    "geopackage": "data/processed/ml/features/static/lokoja_hydrorivers_5km_buffer_candidate.gpkg",
+    "summary_csv": "data/processed/ml/features/static/lokoja_hydrorivers_network_summary.csv"
+  },
+  "limitations": [
+    "HydroRIVERS is a candidate mapped major-channel network, not a complete inventory of local waterways.",
+    "Its source hydrography is approximately 500 m resolution.",
+    "Small streams below product extraction thresholds may be absent.",
+    "MAIN_RIV is a network outlet identifier, not a river-name field.",
+    "Spatial overlap with Copernicus event-product polygons is a consistency check, not proof of local centreline accuracy."
+  ],
+  "use_recommendation": "Candidate source for a feature explicitly named distance_to_HydroRIVERS_channel_m after local visual review."
+}
