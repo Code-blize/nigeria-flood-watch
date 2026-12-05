@@ -125,8 +125,12 @@ def main() -> None:
             "mean_fill_depth_changed_cells_m": (
                 float(positive.mean()) if positive.size else 0.0
             ),
-            "d8_zero_code_cells": int((d8[valid] == 0).sum()),
-            "d8_nodata_code_cells_within_valid_dem": int(
+            "d8_pit_code_0_cells": int((d8[valid] == 0).sum()),
+            "d8_pit_code_255_cells": int((d8[valid] == 255).sum()),
+            "d8_total_pit_cells": int(
+                np.isin(d8[valid], np.array([0, 255], dtype=np.uint8)).sum()
+            ),
+            "d8_nodata_code_247_cells_within_valid_dem": int(
                 (d8[valid] == 247).sum()
             ),
         }
@@ -159,7 +163,9 @@ def main() -> None:
               f"{row['maximum_fill_depth_m']:.3f}")
         print("Mean fill depth among changed cells (m):",
               f"{row['mean_fill_depth_changed_cells_m']:.3f}")
-        print("D8 zero-code cells:", f"{row['d8_zero_code_cells']:,}")
+        print("D8 pit-code 0 cells:", f"{row['d8_pit_code_0_cells']:,}")
+        print("D8 pit-code 255 cells:", f"{row['d8_pit_code_255_cells']:,}")
+        print("Total D8 pit cells (0 + 255):", f"{row['d8_total_pit_cells']:,}")
 
         # Release scenario arrays before the next full-raster run.
         del filled, d8, delta, positive
@@ -215,7 +221,9 @@ def main() -> None:
         "percent_valid_cells_changed",
         "maximum_fill_depth_m",
         "mean_fill_depth_changed_cells_m",
-        "d8_zero_code_cells",
+        "d8_pit_code_0_cells",
+        "d8_pit_code_255_cells",
+        "d8_total_pit_cells",
     ]
     print(frame[display_cols].round(4).to_string(index=False))
 
