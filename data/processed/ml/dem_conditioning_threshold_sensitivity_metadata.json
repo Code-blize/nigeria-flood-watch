@@ -1,0 +1,44 @@
+{
+  "purpose": "Diagnostic sensitivity analysis of DEM depression conditioning; does not select or approve a final hydrological conditioning method.",
+  "input_dem": "data/raw/srtm/lokoja_srtm_elevation_30m_utm32n.tif",
+  "input_dataset": "USGS/SRTMGL1_003",
+  "input_crs": "EPSG:32632",
+  "input_bounds": [
+    177000.0,
+    850090.0,
+    261600.0,
+    972100.0
+  ],
+  "input_shape_rows_cols": [
+    4067,
+    2820
+  ],
+  "input_valid_cell_count": 11468940,
+  "horizontal_resolution_m": 30.0,
+  "vertical_unit_assumption": "metres, based on source export metadata",
+  "library": "PyFlwDir",
+  "library_version": "0.5.12",
+  "algorithm": "Wang-Liu depression filling with D8 flow directions",
+  "outlets": "edge",
+  "connectivity": 8,
+  "max_depth_scenarios_m": [
+    1.0,
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    -1.0
+  ],
+  "full_fill_sentinel": -1.0,
+  "interpretation": "For positive max_depth values, depressions with pour-point depth greater than the threshold are retained as pits. A negative value fully fills depressions.",
+  "minimum_reported_change_m": 0.01,
+  "generated_at_utc": "2026-12-05T17:22:28.953541+00:00",
+  "output_csv": "data/processed/ml/dem_conditioning_threshold_sensitivity.csv",
+  "limitations": [
+    "Valid DEM edges are assumed to be drainage outlets by this setup.",
+    "The 5 km DEM buffer may truncate upstream contributing areas.",
+    "Depressions can represent real terrain, water bodies, artifacts, or data noise; this audit does not classify their cause.",
+    "A threshold cannot be selected from fill-depth statistics alone.",
+    "D8 zero-code counts are reported as diagnostics and are not automatically interpreted as independent real-world sinks."
+  ]
+}

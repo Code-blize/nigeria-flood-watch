@@ -1,0 +1,55 @@
+{
+  "purpose": "Diagnostic classification of residual D8 pit cells under the provisional 20 m pour-point depth scenario.",
+  "dem": "data/raw/srtm/lokoja_srtm_elevation_30m_utm32n.tif",
+  "grid": "data/processed/ml/candidate_grids/grid_100m.gpkg",
+  "crs": "EPSG:32632",
+  "dem_bounds": [
+    177000.0,
+    850090.0,
+    261600.0,
+    972100.0
+  ],
+  "dem_shape_rows_cols": [
+    4067,
+    2820
+  ],
+  "max_depth_m": 20.0,
+  "max_depth_semantics": "Depressions with pour-point depth greater than or equal to this threshold are retained as pits.",
+  "connectivity": 8,
+  "outlets": "edge",
+  "valid_dem_cells": 11468940,
+  "rasterized_grid_pixels": 3562420,
+  "residual_pit_cells": 977,
+  "pit_cells_inside_prediction_grid": 27,
+  "pit_cells_outside_prediction_grid": 950,
+  "pit_cells_on_outer_dem_edge": 930,
+  "pit_cells_within_1000m_of_dem_edge": 930,
+  "pit_cells_within_5000m_of_dem_edge": 935,
+  "pit_cells_inside_grid_and_within_1000m_of_dem_edge": 0,
+  "residual_pit_elevation_min_m": -3.0,
+  "residual_pit_elevation_max_m": 575.0,
+  "cells_modified_by_conditioning_at_least_1cm": 1206901,
+  "max_cell_fill_adjustment_m": 19.0,
+  "d8_code_counts_within_valid_dem": {
+    "0": 977,
+    "1": 595804,
+    "2": 1425107,
+    "4": 473042,
+    "8": 1701433,
+    "16": 547128,
+    "32": 3855940,
+    "64": 754887,
+    "128": 2114622
+  },
+  "d8_nodata_code_247_count": 0,
+  "created_at_utc": "2026-12-05T17:28:49.760589+00:00",
+  "outputs": {
+    "pit_cells_csv": "data/processed/ml/dem_20m_residual_pit_cells.csv"
+  },
+  "limitations": [
+    "Pits remaining after the max_depth threshold are not automatically classified as errors or genuine closed depressions.",
+    "The outer DEM edge is treated as an outlet boundary by the selected PyFlwDir configuration.",
+    "A 5 km buffer may truncate upstream contributing areas.",
+    "This is a diagnostic only; no final flow accumulation or HAND features are generated."
+  ]
+}

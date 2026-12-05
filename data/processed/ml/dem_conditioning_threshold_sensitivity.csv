@@ -1,0 +1,7 @@
+scenario,max_depth_parameter_m,connectivity,outlets,valid_dem_cells,cells_changed_at_least_0_01m,percent_valid_cells_changed,maximum_fill_depth_m,mean_fill_depth_changed_cells_m,d8_zero_code_cells,d8_nodata_code_cells_within_valid_dem,fill_depth_p25_m,fill_depth_p50_m,fill_depth_p75_m,fill_depth_p90_m,fill_depth_p95_m,fill_depth_p99_m,cells_filled_more_than_0p01m,cells_filled_more_than_0p5m,cells_filled_more_than_1p0m,cells_filled_more_than_2p0m,cells_filled_more_than_5p0m,cells_filled_more_than_10p0m,cells_filled_more_than_20p0m
+1_m,1.0,8,edge,11468940,0,0.0,0.0,0.0,190444,0,0.0,0.0,0.0,0.0,0.0,0.0,0,0,0,0,0,0,0
+2_m,2.0,8,edge,11468940,250277,2.1822156188802104,1.0,1.0,74000,0,1.0,1.0,1.0,1.0,1.0,1.0,250277,250277,0,0,0,0,0
+5_m,5.0,8,edge,11468940,829966,7.236640875268334,4.0,1.5006518339305466,8301,0,1.0,1.0,2.0,3.0,3.0,4.0,829966,829966,305609,92002,0,0,0
+10_m,10.0,8,edge,11468940,1159315,10.108301203075436,9.0,1.915288769661395,1414,0,1.0,1.0,2.0,4.0,4.0,6.0,1159315,1159315,577851,276298,20809,0,0
+20_m,20.0,8,edge,11468940,1206901,10.523213130420075,19.0,2.0486336493216926,977,0,1.0,2.0,3.0,4.0,5.0,7.0,1206901,1206901,624162,317829,39194,2537,0
+full_fill,-1.0,8,edge,11468940,1218251,10.622176068581753,55.0,2.1405030654602375,930,0,1.0,2.0,3.0,4.0,5.0,9.0,1218251,1218251,635751,328891,47345,8054,1797
