@@ -1,0 +1,168 @@
+{
+  "status": "PASS",
+  "created_at_utc": "2026-12-05T17:40:41.037464+00:00",
+  "grid": "data/processed/ml/candidate_grids/grid_100m.gpkg",
+  "grid_crs": "EPSG:32632",
+  "grid_cell_count": 320626,
+  "source_raster_grid": {
+    "width": 2820,
+    "height": 4067,
+    "crs": "EPSG:32632",
+    "resolution_m": [
+      30.0,
+      30.0
+    ],
+    "bounds": [
+      177000.0,
+      850090.0,
+      261600.0,
+      972100.0
+    ]
+  },
+  "aggregation_method": "Rasterize grid IDs to 30 m raster with pixel-centre assignment (all_touched=False); aggregate by grid ID.",
+  "assigned_30m_pixel_centres": 3562420,
+  "feature_coverage": {
+    "elevation_mean_m": {
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    },
+    "elevation_min_m": {
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    },
+    "slope_mean_deg": {
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    },
+    "aspect_sin_mean": {
+      "valid_cells": 316673,
+      "missing_cells": 3953,
+      "coverage_pct": 98.76709936187333
+    },
+    "aspect_cos_mean": {
+      "valid_cells": 316673,
+      "missing_cells": 3953,
+      "coverage_pct": 98.76709936187333
+    },
+    "aspect_circular_mean_deg": {
+      "valid_cells": 316672,
+      "missing_cells": 3954,
+      "coverage_pct": 98.76678747200789
+    },
+    "aspect_resultant_length": {
+      "valid_cells": 316673,
+      "missing_cells": 3953,
+      "coverage_pct": 98.76709936187333
+    },
+    "distance_to_hydrorivers_channel_m": {
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    }
+  },
+  "support_sample_coverage": {
+    "elevation_sample_count": {
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    },
+    "slope_sample_count": {
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    },
+    "aspect_sample_count": {
+      "valid_cells": 316673,
+      "missing_cells": 3953,
+      "coverage_pct": 98.76709936187333
+    }
+  },
+  "river_distance_source_metadata": {
+    "feature_name": "distance_to_hydrorivers_channel_m",
+    "definition": "Euclidean distance from each 100 m grid-cell centroid to the nearest mapped HydroRIVERS line in the selected local candidate network.",
+    "unit": "m",
+    "grid": "data/processed/ml/candidate_grids/grid_100m.gpkg",
+    "source_network": "data/processed/ml/features/static/lokoja_hydrorivers_5km_buffer_candidate.gpkg",
+    "source_dataset": "HydroRIVERS v1.0 Africa",
+    "source_crs": "EPSG:4326",
+    "processing_crs": "EPSG:32632",
+    "source_native_resolution": "15 arc-seconds (~500 m)",
+    "distance_method": "GeoPandas sjoin_nearest using projected line geometry",
+    "representative_point": "100 m grid-cell centroid",
+    "selected_network_rule": "HydroRIVERS reaches intersecting exact 5 km buffer around union of prediction grid cells",
+    "tie_rule": "If multiple reaches have equal nearest distance, retain the lowest HYRIV_ID for deterministic one-row-per-cell output.",
+    "grid_cell_count": 320626,
+    "output_row_count": 320626,
+    "unique_cell_ids": 320626,
+    "valid_distance_count": 320626,
+    "minimum_distance_m": 0.0017879061219442988,
+    "maximum_distance_m": 4166.696240805582,
+    "mean_distance_m": 1264.3588755712387,
+    "median_distance_m": 1129.8134872753512,
+    "distance_percentiles_m": {
+      "2": 40.27175224921497,
+      "25": 527.1365797023317,
+      "50": 1129.8134872753512,
+      "75": 1888.0140792979669,
+      "98": 3207.699334652287
+    },
+    "cells_within_100m": 15703,
+    "cells_within_500m": 76144,
+    "cells_within_1000m": 144207,
+    "cells_within_2000m": 250260,
+    "cells_within_5000m": 320626,
+    "nearest_MAIN_RIV_ids": [
+      10877687
+    ],
+    "nearest_HYRIV_ID_count": 232,
+    "created_at_utc": "2026-12-05T16:59:19.994614+00:00",
+    "output_csv": "data/processed/ml/features/static/distance_to_hydrorivers_channel_m.csv",
+    "limitations": [
+      "HydroRIVERS is a candidate major-channel network, not a complete local waterway inventory.",
+      "The source hydrography is approximately 500 m resolution.",
+      "Small streams may be absent from HydroRIVERS.",
+      "Distances are to mapped channel lines, not riverbanks or water-surface edges.",
+      "The nearest mapped reach is not proof of the hydrologically connected or dominant river affecting a cell."
+    ]
+  },
+  "qa": {
+    "output_rows": 320626,
+    "unique_cell_ids": 320626,
+    "duplicate_cell_ids": 0,
+    "missing_elevation_mean": 0,
+    "missing_elevation_min": 0,
+    "missing_slope_mean": 0,
+    "missing_aspect_circular_mean": 3954,
+    "missing_river_distance": 0,
+    "slope_min_deg": 0.0,
+    "slope_max_deg": 37.67907349268595,
+    "river_distance_min_m": 0.0017879061219442988,
+    "river_distance_max_m": 4166.696240805582
+  },
+  "deferred_or_excluded_candidates": [
+    {
+      "feature": "relative_elevation_m / HAND",
+      "status": "deferred",
+      "reason": "HAND requires a defensible conditioned DEM, drainage mask and flow paths. The 5 km DEM buffer and edge-outlet routing have not been shown to preserve complete upstream connectivity."
+    },
+    {
+      "feature": "flow_accumulation",
+      "status": "deferred",
+      "reason": "The 5 km DEM buffer may truncate upstream contributing areas under edge-outlet routing."
+    },
+    {
+      "feature": "drainage_proximity",
+      "status": "not separately produced",
+      "reason": "Would duplicate HydroRIVERS channel distance or depend on the deferred terrain-derived drainage network."
+    }
+  ],
+  "outputs": {
+    "static_grid_features": "data/processed/ml/features/static/static_grid_features.csv",
+    "feature_dictionary": "data/processed/ml/feature_dictionary.csv",
+    "coverage_report": "data/processed/ml/features/static/static_feature_coverage_report.json",
+    "methodology_document": "docs/STATIC_FEATURES_METHODOLOGY.md"
+  }
+}
