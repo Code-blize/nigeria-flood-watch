@@ -50,13 +50,20 @@ AOI_BOUNDS = (6.550029961546126, 7.60003476454207,
 OUTLIER_LON = 6.57500278018415
 OUTLIER_LAT = 7.974999373778701
 
-# The first candidate is the expected CHIRPS v2 preliminary fixed branch.
-# Alternate layouts are checked explicitly; no final product is substituted.
+# Verified CHC directory layout (checked against the provider's live index):
+# prelim/global_daily/fixed/tifs/2018/<filename>.tif.gz
+# Unlike the original branch, the fixed branch does NOT include a p05 folder.
+# CHC's own README says this fixed branch was introduced in November 2018.
+# These files are a later diagnostic/correction, NOT as-issued Sep 2018 data.
 FIXED_BASE_CANDIDATES = [
-    "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/global_daily/fixed/tifs/p05/2018",
-    "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/global_daily/tifs/p05/fixed/2018",
-    "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/global_daily/tifs/fixed/p05/2018",
+    "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/global_daily/fixed/tifs/2018",
 ]
+CHC_FIXED_BRANCH_README = (
+    "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/global_daily/aaa.readme.txt"
+)
+CHC_FIXED_2018_DIRECTORY = (
+    "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/prelim/global_daily/fixed/tifs/2018/"
+)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -266,6 +273,15 @@ def main() -> int:
         "strict_hindcast_warning": "Do not use the later fixed branch as an as-issued predictor without independent evidence that this exact vintage was available by the historical prediction cutoff.",
         "pentad": pentad_meta,
         "fixed_daily_source_candidates": FIXED_BASE_CANDIDATES,
+        "provider_documentation": {
+            "readme_url": CHC_FIXED_BRANCH_README,
+            "fixed_2018_directory_url": CHC_FIXED_2018_DIRECTORY,
+            "provider_note": (
+                "CHC states the fixed daily branch was added starting in November 2018; "
+                "it adjusts residuals so daily sums equal pentad totals. This later branch "
+                "is for diagnostic comparison only and is not an as-issued September 2018 vintage."
+            ),
+        },
         "fixed_downloads": download_meta,
         "original_daily_metadata": original_meta,
         "grid_mismatches": grid_mismatches,
