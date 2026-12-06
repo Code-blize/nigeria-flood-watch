@@ -1,0 +1,315 @@
+{
+  "report_name": "CHIRPS accumulation recalculation checkpoint",
+  "project": "NigeriaFloodWatch",
+  "study_area": "Lokoja 20 km sample AOI",
+  "prepared_date": "2026-12-06",
+  "status": "RECALCULATED_ARCHIVED_COMPARISON_PENDING",
+  "daily_inputs": {
+    "august_stack": {
+      "file": "chirps_v3_lokoja_daily_rnl_20180819_20180831_13band.tif",
+      "dates": [
+        "2018-08-19",
+        "2018-08-31"
+      ],
+      "band_count": 13,
+      "valid_pixels_per_band": 64,
+      "dtype": "float32"
+    },
+    "september_daily_archive": {
+      "file": "chirps_v3_lokoja_1day_accumulation_20180920.zip",
+      "dates": [
+        "2018-09-01",
+        "2018-09-30"
+      ],
+      "raster_count": 30,
+      "valid_pixels_per_raster": 64,
+      "crs": "EPSG:4326",
+      "dimensions": [
+        8,
+        8
+      ],
+      "resolution_degrees": [
+        0.050000228714092564,
+        0.050000228714092564
+      ],
+      "band_description": "rainfall_1day_mm",
+      "dtype": "float64",
+      "nodata": null
+    },
+    "combined_daily_series": {
+      "dates": [
+        "2018-08-19",
+        "2018-09-30"
+      ],
+      "expected_daily_count": 43,
+      "actual_daily_count": 43,
+      "dates_contiguous": true,
+      "valid_pixels_per_day": 64,
+      "finite_values_per_day": 64,
+      "negative_values": 0,
+      "nonfinite_unmasked_values": 0,
+      "august_september_grid_match": true
+    }
+  },
+  "recalculation_method": {
+    "formula": "sum(P[t-window+1], ..., P[t])",
+    "window_end_date_is_filename_date": true,
+    "missing_days_substituted_with_zero": false,
+    "resampling_performed": false,
+    "output_format": "30-band Float64 GeoTIFF per accumulation period",
+    "output_grid": {
+      "crs": "EPSG:4326",
+      "width": 8,
+      "height": 8,
+      "transform": [
+        0.050000228714092564,
+        0.0,
+        6.550029961546126,
+        0.0,
+        -0.050000228714092564,
+        8.00003659425481,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "bounds": [
+        6.550029961546126,
+        7.60003476454207,
+        6.9500317912588665,
+        8.00003659425481
+      ]
+    }
+  },
+  "recalculated_products": {
+    "1": {
+      "file": "chirps_v3_lokoja_1day_recalculated_201809.tif",
+      "bands": 30,
+      "band_dates": [
+        "20180901",
+        "20180902",
+        "20180903",
+        "20180904",
+        "20180905",
+        "20180906",
+        "20180907",
+        "20180908",
+        "20180909",
+        "20180910",
+        "20180911",
+        "20180912",
+        "20180913",
+        "20180914",
+        "20180915",
+        "20180916",
+        "20180917",
+        "20180918",
+        "20180919",
+        "20180920",
+        "20180921",
+        "20180922",
+        "20180923",
+        "20180924",
+        "20180925",
+        "20180926",
+        "20180927",
+        "20180928",
+        "20180929",
+        "20180930"
+      ],
+      "window_end_date_convention": true,
+      "valid_pixel_counts": [
+        64
+      ],
+      "finite_pixel_counts": [
+        64
+      ],
+      "minimum_mm": 0.14160755276679993,
+      "maximum_mm": 38.051666259765625,
+      "dtype": "float64"
+    },
+    "3": {
+      "file": "chirps_v3_lokoja_3day_recalculated_201809.tif",
+      "bands": 30,
+      "band_dates": [
+        "20180901",
+        "20180902",
+        "20180903",
+        "20180904",
+        "20180905",
+        "20180906",
+        "20180907",
+        "20180908",
+        "20180909",
+        "20180910",
+        "20180911",
+        "20180912",
+        "20180913",
+        "20180914",
+        "20180915",
+        "20180916",
+        "20180917",
+        "20180918",
+        "20180919",
+        "20180920",
+        "20180921",
+        "20180922",
+        "20180923",
+        "20180924",
+        "20180925",
+        "20180926",
+        "20180927",
+        "20180928",
+        "20180929",
+        "20180930"
+      ],
+      "window_end_date_convention": true,
+      "valid_pixel_counts": [
+        64
+      ],
+      "finite_pixel_counts": [
+        64
+      ],
+      "minimum_mm": 1.990796536207199,
+      "maximum_mm": 72.18090057373047,
+      "dtype": "float64"
+    },
+    "7": {
+      "file": "chirps_v3_lokoja_7day_recalculated_201809.tif",
+      "bands": 30,
+      "band_dates": [
+        "20180901",
+        "20180902",
+        "20180903",
+        "20180904",
+        "20180905",
+        "20180906",
+        "20180907",
+        "20180908",
+        "20180909",
+        "20180910",
+        "20180911",
+        "20180912",
+        "20180913",
+        "20180914",
+        "20180915",
+        "20180916",
+        "20180917",
+        "20180918",
+        "20180919",
+        "20180920",
+        "20180921",
+        "20180922",
+        "20180923",
+        "20180924",
+        "20180925",
+        "20180926",
+        "20180927",
+        "20180928",
+        "20180929",
+        "20180930"
+      ],
+      "window_end_date_convention": true,
+      "valid_pixel_counts": [
+        64
+      ],
+      "finite_pixel_counts": [
+        64
+      ],
+      "minimum_mm": 10.857787668704987,
+      "maximum_mm": 109.87909984588623,
+      "dtype": "float64"
+    },
+    "14": {
+      "file": "chirps_v3_lokoja_14day_recalculated_201809.tif",
+      "bands": 30,
+      "band_dates": [
+        "20180901",
+        "20180902",
+        "20180903",
+        "20180904",
+        "20180905",
+        "20180906",
+        "20180907",
+        "20180908",
+        "20180909",
+        "20180910",
+        "20180911",
+        "20180912",
+        "20180913",
+        "20180914",
+        "20180915",
+        "20180916",
+        "20180917",
+        "20180918",
+        "20180919",
+        "20180920",
+        "20180921",
+        "20180922",
+        "20180923",
+        "20180924",
+        "20180925",
+        "20180926",
+        "20180927",
+        "20180928",
+        "20180929",
+        "20180930"
+      ],
+      "window_end_date_convention": true,
+      "valid_pixel_counts": [
+        64
+      ],
+      "finite_pixel_counts": [
+        64
+      ],
+      "minimum_mm": 54.06967121362686,
+      "maximum_mm": 178.23487055301666,
+      "dtype": "float64"
+    }
+  },
+  "archived_raster_comparison": {
+    "1day": {
+      "status": "BASE_DAILY_INPUT",
+      "note": "The uploaded 1-day archive provides the September daily rainfall observations used as the calculation baseline. An independent daily-value comparison requires a separate source raster or source export."
+    },
+    "3day": {
+      "status": "PENDING_ARCHIVE",
+      "required_file": "chirps_v3_lokoja_3day_accumulation_201809.zip"
+    },
+    "7day": {
+      "status": "PENDING_ARCHIVE",
+      "required_file": "chirps_v3_lokoja_7day_accumulation_201809.zip"
+    },
+    "14day": {
+      "status": "PENDING_ARCHIVE",
+      "required_file": "chirps_v3_lokoja_14day_accumulation_201809.zip"
+    }
+  },
+  "prior_validation_report_context": {
+    "report": "data/processed/chirps/chirps_accumulation_validation_report.json",
+    "previously_reported_comparisons": {
+      "3day": {
+        "passed": 28,
+        "failed": 0,
+        "dates_not_tested_at_start_of_month": 2
+      },
+      "7day": {
+        "passed": 24,
+        "failed": 0,
+        "dates_not_tested_at_start_of_month": 6
+      },
+      "14day": {
+        "passed": 17,
+        "failed": 0,
+        "dates_not_tested_at_start_of_month": 13
+      }
+    },
+    "qualification": "These are results recorded in the pre-existing report. They have not been independently re-run in this execution."
+  },
+  "notes": [
+    "All 43 daily inputs from 2018-08-19 through 2018-09-30 are present and contiguous.",
+    "Every daily raster used here has 64 valid pixels on the same 8x8 EPSG:4326 grid.",
+    "The earliest September 3-, 7-, and 14-day accumulation windows can now be independently recalculated.",
+    "Pixel-by-pixel comparison with archived 3-, 7-, and 14-day TIFFs is not complete because those ZIP archives were not included with the upload.",
+    "The earlier report records an exact daily-to-monthly pixel-sum match for September (30 daily rasters, 64 pixels, maximum absolute difference 0 mm). The monthly GeoTIFF was not re-opened in this execution."
+  ]
+}
