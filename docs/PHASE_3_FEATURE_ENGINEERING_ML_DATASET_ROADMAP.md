@@ -29,9 +29,9 @@ A dataset must not be created by treating every location outside a mapped flood 
 
 This is preferable to training directly on wards because flooding varies within administrative boundaries. Grid cells retain local terrain and inundation patterns; ward aggregation can provide the reporting format required by the eventual API.
 
-**Working grid proposal:** start with a 100 m grid in the local projected coordinate system (UTM Zone 32N, EPSG:32632), and test it against at least one coarser alternative such as 250 m before locking the resolution. The 100 m value is a candidate, not a claim that every source supports 100 m information. The 2012 DFO raster is approximately 90 m; SRTM is approximately 30 m; the local Sentinel-1 sample is 10 m; CHIRPS is approximately 5 km; and the available GloFAS data are much coarser than the local grid. Coarse values repeated across many grid cells do not create independent fine-scale observations.
+**Selected working grid:** use the existing 100 m grid in EPSG:32632 (UTM Zone 32N): `data/processed/ml/candidate_grids/grid_100m.gpkg`. The 250 m alternative remains available for sensitivity/context comparison; do not regenerate either grid as part of Tasks 7–9. The 100 m grid is the modelling unit, not a claim that every source supports 100 m information. The 2012 DFO raster is approximately 90 m; SRTM is approximately 30 m; the local Sentinel-1 sample is 10 m; CHIRPS is approximately 5 km; and the available GloFAS data are much coarser than the local grid. Coarse values repeated across many grid cells do not create independent fine-scale observations.
 
-The final grid size must be justified by the effective resolution and positional accuracy of the target labels, the coverage of the predictor layers, processing cost and the intended use. Record the grid origin, cell size, CRS, alignment and grid ID scheme so the grid can be regenerated exactly.
+The existing `docs/MODEL_DESIGN.md` records the 100 m selection, comparison counts, grid origin, cell size, CRS, alignment and grid ID scheme. Preserve that specification when sampling features.
 
 **Reporting unit:** ward-level summaries, once an authoritative and appropriately dated ward-boundary layer has been sourced and validated. The currently inventoried Lokoja LGA polygon is not a substitute for ward boundaries.
 
@@ -41,7 +41,7 @@ The proposed unit of observation is:
 
 > **One grid cell at one prediction issue time (`cell_id` × `prediction_time`), with predictor values calculated only from information available by the feature cutoff, and a target describing flood presence at the exact forecast-valid instant 72 hours after issue time.**
 
-This is the intended 72-hour forecasting design. It is not yet confirmed that the current historical evidence can support labels at that temporal precision. That must be tested before a training table is populated.
+This is the intended 72-hour forecasting design. The sample schema can be frozen independently of whether the current historical evidence is sufficient for supervised model fitting. The known target-evidence limitations must remain attached to any retrospective sample or coverage audit.
 
 Keep the following timestamps separate:
 
@@ -80,7 +80,7 @@ Work through the nine tasks in order. Each task has a purpose, actions, outputs 
 
 **Actions:**
 
-1. Adopt grid cells for model training and ward-level aggregation for reporting.
+1. Adopt the existing grid cells as the spatial unit for feature sampling and cell-level prediction; aggregate to wards for reporting only after authoritative ward boundaries are validated.
 2. Confirm the working CRS. Use EPSG:32632 for grid creation and metric distance calculations unless a documented reason requires otherwise.
 3. Generate candidate 100 m and 250 m grids over the validated Lokoja modelling AOI.
 4. Compare candidate cell sizes with flood-label resolution, geometry precision, raster resolution, and the amount of valid coverage in each source.
@@ -89,7 +89,7 @@ Work through the nine tasks in order. Each task has a purpose, actions, outputs 
 
 **Outputs:**
 - `docs/MODEL_DESIGN.md` — prediction-unit decision and rationale.
-- `data/processed/ml/grid_100m.gpkg` and `grid_250m.gpkg` — candidate grids, if generated.
+- Existing candidate grids: `data/processed/ml/candidate_grids/grid_100m.gpkg` and `data/processed/ml/candidate_grids/grid_250m.gpkg`.
 - A grid specification or metadata record.
 
 **Pass condition:** one modelling grid is selected with a written resolution rationale; every cell has a reproducible ID; the reporting geography is identified or explicitly recorded as a dependency.
@@ -103,11 +103,11 @@ Work through the nine tasks in order. Each task has a purpose, actions, outputs 
 1. Review the existing `event_register.csv`, `evidence_classification.csv`, `temporal_uncertainty_register.csv` and `source_event_association.csv`.
 2. Separate event onset, event duration, image acquisition time, map production time and source publication time. Do not use one as a substitute for another.
 3. Define event windows with explicit precision: exact timestamp, known date, bounded date range, broad period, or unknown.
-4. Specify the target window and whether the target means any inundation during the next 72 hours, new flood onset, or flood presence at a future time. Select one primary definition.
+4. Apply the frozen target `flood_presence_at_72h`: flood presence at the exact forecast-valid instant, 72 hours after prediction issue time. Do not redefine it as any-time flooding or new flood onset.
 5. Establish the three-state label logic: flooded, assessed-not-flooded, and unknown.
 6. Define how observed flood polygons and rasters are converted to grid-cell labels, including the overlap/coverage threshold and treatment of boundary cells.
 7. Define a confidence field and preserve the supporting source, observation date and spatial coverage for each label.
-8. Test whether the available 2012 and 2018 evidence can support the selected target window. If not, identify the additional event evidence or observation data required.
+8. Test whether the available 2012 and 2018 evidence can establish flood presence at the exact forecast-valid instant. If not, retain the affected cells as unknown/contextual and document the evidence gap without changing the target definition.
 
 **Important source constraints already known:**
 - `LOKOJA_FLOOD_2018`: EMSR314 AOI 02, Delineation v1; 1,509 observed flood polygons; post-event COSMO-SkyMed acquisition dated 20 September 2018 at 05:25 UTC; exact flood onset/end not established.
@@ -204,7 +204,7 @@ Actions:
 - Feature dictionary entries with time windows and availability rules.
 - A dated observation/feature availability table.
 
-**Pass condition:** every dynamic feature has a known timestamp or interval, time window, source, unit, coverage and availability cutoff. Features with unresolved dates are excluded from time-dependent training samples or retained only as clearly marked exploratory data.
+**Pass condition:** every dynamic feature has a known timestamp or interval, time window, source, unit, coverage and availability cutoff. Features with unresolved dates are excluded from strict time-valid forecast samples or retained only as clearly marked exploratory/contextual data.
 
 ### Task 6 — Investigate historical GloFAS discharge and forecast availability
 
@@ -243,7 +243,6 @@ Actions:
 **Outputs:**
 - `docs/TARGET_VARIABLE_SPECIFICATION.md`.
 - `docs/FEATURE_SCHEMA.md`.
-- Updated `data/processed/ml/feature_dictionary.csv`.
 
 **Pass condition:** one sample record has an unambiguous spatial identity, prediction time, feature cutoff, forecast-valid time, target definition and feature-provenance requirements. The schema distinguishes a hypothetical historical reconstruction from a verified as-issued forecast.
 
@@ -307,11 +306,11 @@ These rules apply to every task and must be implemented, not merely mentioned in
 5. **Target separation:** target-generation layers and fields must be kept separate from predictor-generation code and tables.
 6. **Spatial split rule:** neighbouring cells from the same spatial block must not be scattered across train and test sets.
 7. **Event split rule:** related observations from the same event must not create accidental train/test duplication.
-8. **Preprocessing rule:** fit imputers, scalers, feature selection and resampling on training data only.
+8. **Later modelling rule:** fit imputers, scalers, feature selection and any resampling on training data only. This is a Model Development and Evaluation requirement, not a Phase 3 feature-table transformation.
 9. **Unknown-label rule:** unobserved or unassessed areas are unknown, not negative.
 10. **Provenance rule:** every feature and target must retain its source, method, date/time and processing version.
 
-Implement automated checks for at least: feature timestamp after cutoff, target source included as a predictor, duplicate `sample_id`, duplicate cell/time records, split overlap by spatial block/event, and preprocessing fit performed outside the training split.
+For Phase 3, implement automated checks for at least: feature timestamp after cutoff, target source included as a predictor, duplicate `sample_id`, duplicate cell/time records, invalid forecast-valid time, and incompatible forecast reference/valid/lead metadata. Spatial/event split overlap and preprocessing-fit checks belong to the later Model Development and Evaluation phase.
 
 ## 5. Proposed project structure
 
@@ -404,11 +403,11 @@ These constraints do not invalidate the project. They determine which features a
 - [ ] Feature dictionary (`data/processed/ml/feature_dictionary.csv`)
 - [ ] Target-variable specification (`docs/TARGET_VARIABLE_SPECIFICATION.md`)
 - [ ] Historical flood-event catalogue with confidence levels
-- [ ] Reproducible training dataset with source traceability
-- [ ] Exploratory data analysis notebooks and report
-- [ ] Leakage-prevention and validation strategy (`docs/VALIDATION_AND_LEAKAGE_STRATEGY.md`)
-- [ ] Sample-label and feature-availability audits
-- [ ] Reproducible chronological and spatial split assignments
+- [ ] Forecast-time sample and feature schema (`docs/FEATURE_SCHEMA.md`)
+- [ ] Reproducible forecast-ready feature table with source traceability
+- [ ] Feature-value lineage and availability audit
+- [ ] Feature quality report and feature-engineering EDA
+- [ ] Sample-label/target-coverage audit with unknown labels preserved
 
 ## 9. Phase exit review
 
@@ -425,7 +424,7 @@ Phase 3 is complete only when all of the following feature-engineering condition
 9. EDA demonstrates feature distributions, spatial patterns, coverage, missingness, redundancy and important limitations.
 10. The team can explain which features are approved for operational use, conditional, retrospective-only or excluded before beginning model development.
 
-**Do not treat a populated CSV as proof that the phase is complete.** The dataset is defensible only when the target labels, predictor timing, provenance and validation strategy stand up to scrutiny.
+**Do not treat a populated CSV as proof that the phase is complete.** The feature dataset is defensible only when predictor timing, provenance, spatial alignment, coverage, missingness and quality checks stand up to scrutiny. Label limitations must remain explicit; model-validation readiness is assessed in the later modelling phase.
 
 ---
 
