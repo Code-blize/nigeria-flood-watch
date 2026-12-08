@@ -2,7 +2,7 @@
 
 **Project:** NigeriaFloodWatch  
 **Pilot:** Lokoja, Kogi State, Nigeria  
-**Status:** Draft — Phase 3, Task 7  
+**Status:** Frozen — Phase 3, Task 7 schema v1.0  
 **Schema version:** 1.0
 
 ## 1. Purpose
