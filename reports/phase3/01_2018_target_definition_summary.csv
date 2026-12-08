@@ -1,0 +1,12 @@
+item,value
+Target name,flood_presence_at_72h
+Forecast horizon (hours),72
+Prediction time (UTC),2018-09-17T05:25:00+00:00
+Prediction time status,HYPOTHETICAL_BACK_CALCULATED_FROM_OBSERVATION_NOT_AN_OBSERVED_ISSUE
+Feature cutoff time (UTC),2018-09-17T05:25:00+00:00
+Target observation time (UTC),2018-09-20T05:25:00+00:00
+Target window type,single valid instant exactly 72 hours after hypothetical issue time
+Target source,EMSR314_observed_event_a|dmg_src_id=2|COSMO-SkyMed
+Positive overlap threshold,0.1
+Binary supervised fit ready,False
+Fit-readiness reason,Only provisional positive candidates are currently supported; no confirmed negatives are available. Do not fit a binary classifier or apply class balancing yet.

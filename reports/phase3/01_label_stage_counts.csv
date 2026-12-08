@@ -1,0 +1,8 @@
+stage,count,status
+Candidate cells intersecting validated LGA,320625,quantified
+Cells intersecting event analysis AOI (not an assessed mask),22771,quantified_geometry_only
+Cells confirmed assessed by a verified assessment mask,,not_quantifiable_no_verified_assessment_mask
+Provisional positive candidates (10% overlap rule),5009,quantified_provisional
+Confirmed negative labels,0,quantified_none_supported
+Unknown labels,315616,quantified_unknown_not_negative
+Rows in provisional positive-candidate sample table,5009,quantified_not_binary_fit_ready

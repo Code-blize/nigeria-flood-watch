@@ -3,3 +3,4 @@ data/raw/**/*.tif
 data/raw/**/*.tiff
 data/raw/
 data/processed/ml/
+data/processed/ml/

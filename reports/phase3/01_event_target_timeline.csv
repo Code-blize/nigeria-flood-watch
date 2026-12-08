@@ -1,0 +1,4 @@
+time,label,kind
+2018-09-17 05:25:00+00:00,Hypothetical issue time (back-calculated; not observed),hypothetical_issue
+2018-09-18 21:27:00+00:00,Copernicus activation time,catalogue
+2018-09-20 05:25:00+00:00,COSMO-SkyMed target observation time,observation
