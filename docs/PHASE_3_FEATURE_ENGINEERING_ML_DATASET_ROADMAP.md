@@ -295,22 +295,31 @@ Actions:
 
 ---
 
-## 4. Cross-cutting leakage-prevention rules
+## 4. Cross-cutting feature and temporal-integrity rules
 
-These rules apply to every task and must be implemented, not merely mentioned in documentation.
+These rules apply to Phase 3 and must be implemented, not merely mentioned in documentation.
 
-1. **Temporal rule:** no feature may use data acquired, published, issued or otherwise made available after the prediction-time cutoff.
-2. **Rolling-window rule:** rainfall and other rolling metrics must end at or before the feature cutoff. A 3-day accumulation that includes rainfall after the prediction time is future leakage.
-3. **Forecast rule:** a forecast can only be used if its issue/reference time is no later than the prediction time. Its valid time may be in the future, but the forecast itself must have been available at issue time.
-4. **Observation rule:** post-event imagery and mapped flood extents may inform labels, but cannot be predictors for earlier predictions.
-5. **Target separation:** target-generation layers and fields must be kept separate from predictor-generation code and tables.
-6. **Spatial split rule:** neighbouring cells from the same spatial block must not be scattered across train and test sets.
-7. **Event split rule:** related observations from the same event must not create accidental train/test duplication.
-8. **Later modelling rule:** fit imputers, scalers, feature selection and any resampling on training data only. This is a Model Development and Evaluation requirement, not a Phase 3 feature-table transformation.
-9. **Unknown-label rule:** unobserved or unassessed areas are unknown, not negative.
-10. **Provenance rule:** every feature and target must retain its source, method, date/time and processing version.
+1. **Temporal rule:** no predictor may use data that became available after the sample's `feature_cutoff_time`.
+2. **Rolling-window rule:** rainfall and other observed accumulations must end no later than the feature cutoff. A rolling window that includes observations after the cutoff is future leakage.
+3. **Forecast rule:** a forecast predictor's reference/issue time and `available_at` must be no later than the feature cutoff. Its `valid_time` may be in the future, but it must match the feature definition.
+4. **Observation rule:** post-event imagery and mapped flood extents may inform target labels, but cannot be predictors for earlier predictions.
+5. **Target separation:** target-generation layers and fields must remain separate from predictor-generation code and feature columns.
+6. **Unknown-label rule:** unobserved or unassessed areas are unknown, not negative.
+7. **Missing-data rule:** missing feature values must remain identifiable; do not blanket-fill rainfall or discharge with means.
+8. **Spatial-resolution rule:** assigning a coarse source value to multiple 100 m cells does not create new 100 m information. Preserve native resolution and source-cell identity.
+9. **Provenance rule:** every feature and target must retain its source, method, date/time and processing version.
+10. **UTC rule:** all issue, cutoff, valid, observation and availability timestamps must be timezone-aware and normalised to UTC.
 
-For Phase 3, implement automated checks for at least: feature timestamp after cutoff, target source included as a predictor, duplicate `sample_id`, duplicate cell/time records, invalid forecast-valid time, and incompatible forecast reference/valid/lead metadata. Spatial/event split overlap and preprocessing-fit checks belong to the later Model Development and Evaluation phase.
+For Phase 3, implement automated checks for at least: feature timestamp after cutoff, target source included as a predictor, duplicate `sample_id`, duplicate cell/time records, invalid forecast-valid time, missing timezone information, and incompatible forecast reference/valid/lead metadata.
+
+### Later Model Development and Evaluation requirements
+
+The following are deliberately deferred and are not Phase 3 exit criteria:
+
+- Spatially blocked and event/chronologically separated train/validation/test assignments.
+- Checks for spatial/event overlap between training and test partitions.
+- Fitting imputers, scalers, feature selection and resampling on training data only.
+- Model fitting, comparison, calibration and predictive-performance evaluation.
 
 ## 5. Proposed project structure
 
@@ -428,6 +437,10 @@ Phase 3 is complete only when all of the following feature-engineering condition
 
 ---
 
-## 10. Recommended first action when resuming Phase 3
+## 10. Next action
 
-Continue with **Task 7: define the forecast-time sample and feature schema**. Freeze the exact 72-hour point-in-time target and the three required timestamps, then use that schema as the contract for Tasks 8 and 9. The current target evidence limitations must remain explicit; do not delay feature engineering by repeating completed source acquisition or inventing labels. The later Model Development and Evaluation phase will handle train/validation/test splits and model experiments.
+**Task 7 — schema definition is complete at the documentation level.** The frozen contract is recorded in `docs/FEATURE_SCHEMA.md` and `docs/TARGET_VARIABLE_SPECIFICATION.md`. The spatial and temporal target-evidence limitations remain explicit; no labels or forecast samples are claimed to have been generated by this documentation update.
+
+Proceed to **Task 8: engineer the operational forecast-aligned features**. Start by mapping the existing approved static feature table to the frozen schema, then prepare the observed and forecast-dynamic feature groups using the already acquired and assessed datasets. Do not repeat completed source acquisition. Keep any feature whose issue/availability time cannot pass the cutoff as conditional, retrospective-only or excluded.
+
+The later Model Development and Evaluation phase will handle train/validation/test splits and model experiments.
