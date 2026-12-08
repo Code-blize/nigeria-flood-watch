@@ -1,17 +1,17 @@
 # NigeriaFloodWatch — Phase 3 Roadmap
 
-## Feature Engineering and ML Dataset Development
+## Feature Engineering and Forecast-Ready Dataset Preparation
 
 **Project:** NigeriaFloodWatch  
 **Pilot area:** Lokoja, Kogi State, Nigeria  
-**Phase objective:** Build a defensible, traceable dataset that represents the flood problem the project intends to predict.  
-**Primary exit condition:** We can explain precisely what one training example represents, how its target was assigned, which information was available at prediction time, and how generalisation will be evaluated.
+**Phase objective:** Engineer a defensible, traceable, time-aligned feature dataset that can support the intended operational 72-hour flood forecast.  
+**Primary exit condition:** The forecast-time sample schema is frozen; engineered static, observed-dynamic and forecast-dynamic features are traceable; and spatial, temporal, coverage and missingness checks demonstrate which features are eligible for operational forecasting.
 
 ---
 
 ## 1. Purpose and scope
 
-Phase 3 converts the flood evidence and source data assembled during the preceding work into a modelling dataset. It is not yet the model-training or API-deployment phase. The priority is to establish that the prediction unit, target labels, features, temporal cut-offs and validation design are scientifically defensible.
+Phase 3 converts the source data and evidence assembled during the preceding work into a forecast-ready feature dataset. It is not the model-training, model-evaluation or API-deployment phase. The priority is to engineer and validate spatially aligned, time-valid features with traceable provenance. Target evidence remains important for defining the forecast outcome and auditing coverage, but this phase does not claim that the available evidence forms a fit-ready supervised training set.
 
 The phase must keep three things distinct:
 
@@ -35,37 +35,38 @@ The final grid size must be justified by the effective resolution and positional
 
 **Reporting unit:** ward-level summaries, once an authoritative and appropriately dated ward-boundary layer has been sourced and validated. The currently inventoried Lokoja LGA polygon is not a substitute for ward boundaries.
 
-### 2.2 What one training example should represent
+### 2.2 What one forecast-time sample should represent
 
 The proposed unit of observation is:
 
-> **One grid cell at one prediction issue time (`cell_id` × `prediction_time`), with predictor values calculated only from information available at or before that time, and a target describing whether the cell becomes inundated during the following 72 hours.**
+> **One grid cell at one prediction issue time (`cell_id` × `prediction_time`), with predictor values calculated only from information available by the feature cutoff, and a target describing flood presence at the exact forecast-valid instant 72 hours after issue time.**
 
 This is the intended 72-hour forecasting design. It is not yet confirmed that the current historical evidence can support labels at that temporal precision. That must be tested before a training table is populated.
 
-Keep the following concepts separate:
+Keep the following timestamps separate:
 
-- `prediction_time`: the time at which the model is notionally asked to issue a prediction.
-- `feature_cutoff_time`: the latest time at which information may be used; normally equal to or earlier than `prediction_time`.
-- `target_window_start`: the beginning of the future label window.
-- `target_window_end`: 72 hours after the start, according to the agreed target definition.
-- `observation_time`: when the flood evidence was actually observed or acquired; this may differ from the event's onset time.
+- `prediction_time`: the time at which the forecast is issued.
+- `feature_cutoff_time`: the latest permissible time for predictor information; no later than `prediction_time`.
+- `forecast_valid_time`: the exact target instant, equal to `prediction_time + 72 hours`.
+- `target_observation_time`: when the flood evidence was actually observed or acquired; this may differ from event onset, map production or publication time.
+
+All timestamps must be timezone-aware and normalised to UTC. The complete sample and feature-lineage contract is defined in [FEATURE_SCHEMA.md](FEATURE_SCHEMA.md).
 
 A post-event image or flood map can be used to establish a target label, but it cannot be included as a predictor for a prediction issued before that image was acquired.
 
 ### 2.3 Provisional target definition
 
-The target candidate is `flood_inundation_within_72h`:
+The target is `flood_presence_at_72h`: flood presence at one exact instant, 72 hours after prediction issue time.
 
-- `1` — the grid cell is reliably observed to become inundated during the 72-hour target window.
-- `0` — the grid cell is reliably observed and assessed as not inundated throughout the target window.
-- `unknown` — evidence is absent, ambiguous, outside the assessed area, invalid, or cannot establish the cell's status over the required period.
+- `1` — reliable evidence confirms inundation at the exact `forecast_valid_time`.
+- `0` — reliable evidence assesses the cell at that instant and confirms no inundation.
+- `unknown` — evidence is absent, ambiguous, outside assessed coverage, invalid or cannot establish the cell's state at that instant.
 
-Only confirmed `1` and `0` records can enter a binary training run. Unknown records must not be silently converted to zero. Store target confidence and the evidence source for every labelled sample.
+Unknown must never be converted to zero. Retain label confidence, source, observation time and coverage information. Whether the available evidence can support a later supervised modelling dataset is a separate feasibility decision.
 
 Also consider a separate `flooded_at_prediction_time` field if the project later needs to distinguish existing inundation (nowcasting) from new inundation (forecasting). Do not combine an already-flooded cell with a new-onset label without an explicit decision.
 
-**Critical feasibility gate:** the presently documented 2018 EMSR314 evidence is based on a post-event COSMO-SkyMed acquisition on 20 September 2018, while the exact flood onset and end are unknown. The 2012 DFO raster covers a broad 15 September–29 October 2012 period, and per-pixel observation dates are unavailable; its zero values also do not distinguish dry from unobserved/no-data. These products are valuable historical evidence, but they do not automatically provide cell-level labels for successive 72-hour windows. Task 2 must determine whether additional dated observations or events are needed. If the available evidence cannot support a genuine 72-hour target, document that limitation and do not manufacture prediction-time labels from event-wide maps.
+**Critical feasibility gate:** the presently documented 2018 EMSR314 evidence is based on a post-event COSMO-SkyMed acquisition on 20 September 2018, while the exact flood onset and end are unknown. The 2012 DFO raster covers a broad 15 September–29 October 2012 period, and per-pixel observation dates are unavailable; its zero values also do not distinguish dry from unobserved/no-data. These products are valuable historical evidence, but they do not automatically provide labels for successive forecast issue times. The target means presence at a single future instant, not any-time flooding across a 72-hour interval. Do not manufacture prediction-time labels from event-wide maps.
 
 ---
 
@@ -226,59 +227,72 @@ Actions:
 **Pass condition:** every proposed GloFAS feature is classified as operationally available predictor, retrospective-only/contextual variable, or excluded, with evidence for the classification.
 
 ### Task 7 — Define the forecast-time sample and feature schema
-Purpose: Freeze exactly what one record in the forecast-ready dataset represents, which time fields it must contain, and how the target and predictor information are recorded.
 
-Actions:
-1. Define one record as one 100 m grid cell at one prediction issue time.
-2. Freeze prediction_time, feature_cutoff_time and forecast_valid_time.
-3. Define forecast_valid_time as exactly 72 hours after prediction_time.
-4. Retain flood_presence_at_72h as the target field, with 1, 0 or unknown.
+**Purpose:** freeze exactly what one record in the forecast-ready feature dataset represents, which time fields it contains, and how the target and predictor information are recorded.
+
+**Actions:**
+1. Define one record as one existing 100 m grid cell at one prediction issue time.
+2. Freeze `prediction_time`, `feature_cutoff_time` and `forecast_valid_time`.
+3. Enforce `forecast_valid_time = prediction_time + 72 hours`.
+4. Retain `flood_presence_at_72h` as the target field, with values `1`, `0` or `unknown`.
 5. Define the required identifiers, target evidence fields and feature provenance fields.
-6. Establish separate rules for observed data, forecast products and static features.
-7. Specify how unavailable values and unknown labels are represented.
-8. Document the schema and temporal leakage rules.
-Outputs:
-- Updated docs/TARGET_VARIABLE_SPECIFICATION.md.
-- docs/FEATURE_SCHEMA.md.
-- Updated data/processed/ml/feature_dictionary.csv.
-Pass condition: one sample record has an unambiguous spatial identity, prediction time, feature cutoff, forecast-valid time, target definition and feature provenance requirements.
-Task 8 — Engineer the operational forecast-aligned features
-Purpose: Transform the already acquired and assessed datasets into features aligned with the prediction-time schema.
+6. Establish separate rules for static features, observed dynamic features and forecast dynamic features.
+7. Specify how unavailable predictor values and unknown target labels are represented.
+8. Document the schema and automated temporal-leakage rules.
 
-Actions:
-1. Prepare the existing static features for the selected 100 m grid.
-2. Prepare time-dependent observed features using only information available by the feature cutoff.
-3. Prepare rainfall forecast features where the relevant forecast product and vintage are validated.
-4. Prepare operational GloFAS discharge forecast features where valid forecast runs are available and pass the time-availability checks.
-5. Calculate rolling rainfall and other derived features using correctly bounded time windows.
-6. Preserve source resolution and spatial identifiers when transferring coarse data to the 100 m grid.
-7. Retain missing values rather than filling them with arbitrary means.
-8. Build a reproducible feature-generation workflow with source and processing lineage.
-Outputs:
-- data/processed/ml/forecast_feature_table.gpkg
-- data/processed/ml/forecast_feature_table.csv
-- data/processed/ml/feature_value_lineage.csv
-- Reproducible feature-generation scripts.
-Pass condition: features are generated reproducibly, their source and time information are traceable, and no value uses information unavailable at its prediction-time cutoff.
-Task 9 — Validate and profile the engineered features
-Purpose: establish that the engineered feature dataset is technically sound, temporally valid and suitable for the next project phase.
+**Outputs:**
+- `docs/TARGET_VARIABLE_SPECIFICATION.md`.
+- `docs/FEATURE_SCHEMA.md`.
+- Updated `data/processed/ml/feature_dictionary.csv`.
 
-Actions:
-1. Check duplicate sample IDs, duplicate cell/time combinations and invalid records.
-2. Verify feature units, ranges, data types and spatial alignment.
-3. Audit the temporal availability of every dynamic feature.
-4. Measure feature coverage and missingness across the study area and available prediction times.
-5. Identify constant, redundant, suspicious or poorly supported features.
-6. Examine feature distributions and spatial patterns.
-7. Confirm that missing data remain identifiable and have not been silently imputed.
-8. Document features that pass, require revision or are excluded.
-Outputs:
-- data/processed/ml/feature_availability_audit.csv
-- data/processed/ml/feature_quality_report.json
-- reports/phase3/FEATURE_ENGINEERING_REPORT.md
-- Feature-engineering EDA notebook(s).
-Pass condition: the project has a documented, reproducible feature dataset with known coverage, missingness, provenance, limitations and temporal validity.
+**Pass condition:** one sample record has an unambiguous spatial identity, prediction time, feature cutoff, forecast-valid time, target definition and feature-provenance requirements. The schema distinguishes a hypothetical historical reconstruction from a verified as-issued forecast.
 
+### Task 8 — Engineer the operational forecast-aligned features
+
+**Purpose:** transform the already acquired and assessed source datasets into features aligned with the frozen forecast-time schema.
+
+**Actions:**
+1. Prepare the existing approved static features for the selected 100 m grid, preserving the native resolution and source-cell identity of each input.
+2. Prepare eligible observed dynamic features using only observations and products that meet the feature-cutoff rule.
+3. Prepare rainfall forecast features only where the specific forecast product, run, issue/reference time, availability time, valid time, lead and spatial coverage are validated.
+4. Prepare operational GloFAS discharge forecast features only where the specific run passes the same availability, valid-time, lead-time and spatial-alignment checks.
+5. Calculate rolling rainfall and other derived features using time windows that end no later than the feature cutoff.
+6. Preserve source resolution and spatial identifiers when transferring coarse data to the 100 m grid; resampling must not be described as creating finer source information.
+7. Retain missing feature values as missing and record a reason where known; do not apply blanket mean filling.
+8. Build a reproducible feature-generation workflow with source, configuration and processing lineage.
+9. Keep retrospective-only features distinguishable from operationally eligible features; do not silently combine them in the operational feature table.
+
+**Outputs:**
+- `data/processed/ml/forecast_feature_table.gpkg`.
+- `data/processed/ml/forecast_feature_table.csv`.
+- `data/processed/ml/feature_value_lineage.csv`.
+- Reproducible feature-generation scripts/configuration.
+
+**Pass condition:** features are generated reproducibly; their source, processing and time information are traceable; and no feature enters an operational forecast record using information unavailable by its prediction-time cutoff. Features that cannot pass remain explicitly conditional, retrospective-only or excluded.
+
+### Task 9 — Validate and profile the engineered features
+
+**Purpose:** establish that the engineered feature dataset is technically sound, temporally valid, spatially aligned and adequately documented for the next project phase.
+
+**Actions:**
+1. Check required fields, data types, duplicate sample IDs and duplicate cell/time combinations.
+2. Verify timestamp timezone handling, `feature_cutoff_time <= prediction_time`, and the exact 72-hour forecast-valid-time calculation.
+3. Audit each dynamic feature's observation window, `available_at`, forecast reference time, valid time and lead where applicable.
+4. Verify units, valid ranges, native spatial resolutions, coordinate systems and spatial alignment.
+5. Measure feature coverage and missingness across the study area and available prediction times.
+6. Identify constant, redundant, suspicious, poorly supported or unresolved features.
+7. Examine feature distributions and spatial patterns to detect processing artefacts and unexpected values.
+8. Confirm that missing values remain identifiable and have not been silently imputed.
+9. Classify each feature as approved for operational use, conditional, retrospective-only or excluded, with a reason.
+10. Record known limitations and the exact inputs/configuration needed to reproduce the quality report.
+
+**Outputs:**
+- `data/processed/ml/feature_availability_audit.csv`.
+- `data/processed/ml/feature_quality_report.json`.
+- `reports/phase3/FEATURE_ENGINEERING_REPORT.md`.
+- Reproducible feature-engineering EDA notebook(s).
+
+**Pass condition:** the project has a reproducible, time-aligned feature dataset with documented coverage, missingness, provenance, spatial/temporal validity and unresolved limitations. Model fitting and train/validation/test splitting are explicitly deferred to the later Model Development and Evaluation phase.
 
 ---
 
@@ -307,7 +321,7 @@ Use the repository's existing conventions where possible; avoid moving or renami
 docs/
   MODEL_DESIGN.md
   TARGET_VARIABLE_SPECIFICATION.md
-  VALIDATION_AND_LEAKAGE_STRATEGY.md
+  FEATURE_SCHEMA.md
 
 data/
   processed/
@@ -317,10 +331,12 @@ data/
       glofas_availability_assessment.csv
       grid_100m.gpkg
       grid_250m.gpkg
-      training_samples.parquet
-      sample_label_audit.csv
+      forecast_feature_table.gpkg
+      forecast_feature_table.csv
+      feature_value_lineage.csv
       feature_availability_audit.csv
-      split_assignments.csv
+      feature_quality_report.json
+      sample_label_audit.csv
       features/
         static/
         dynamic/
@@ -330,13 +346,13 @@ notebooks/
     01_event_catalogue_and_label_audit.ipynb
     02_static_feature_eda.ipynb
     03_dynamic_feature_eda.ipynb
-    04_training_dataset_eda.ipynb
-    05_validation_split_audit.ipynb
+    04_engineered_feature_dataset_eda.ipynb
+    05_feature_quality_and_temporal_audit.ipynb
 
 reports/
   phase3/
     figures/
-    PHASE_3_EDA_REPORT.md
+    FEATURE_ENGINEERING_REPORT.md
 
 src/
   feature_engineering/
@@ -396,18 +412,18 @@ These constraints do not invalidate the project. They determine which features a
 
 ## 9. Phase exit review
 
-Phase 3 is complete only when all of the following are true:
+Phase 3 is complete only when all of the following feature-engineering conditions are met:
 
 1. The prediction unit and grid resolution are justified and reproducible.
-2. One training example has a precise written definition.
-3. The target and its time window are explicit; labels have evidence links and confidence levels.
+2. One forecast-time sample has a precise written definition in `docs/FEATURE_SCHEMA.md`.
+3. The exact point-in-time target is explicit; available label evidence has source links, observation times and confidence levels.
 4. Unknown or unobserved areas have not been mislabelled as non-flooded.
 5. Each approved feature has a documented source, unit, resolution, processing method and time-availability rule.
 6. The GloFAS assessment distinguishes historical discharge from forecasts and establishes whether forecast data were actually available at prediction time.
-7. The training dataset is reproducible and every row is traceable to its cell, time, label and features.
-8. Chronological and spatial validation assignments are implemented without leakage; limitations from event scarcity are documented.
-9. EDA demonstrates the dataset's composition, coverage, class balance, missingness and important limitations.
-10. The team can explain what the dataset can support—and what it cannot support—before beginning model training.
+7. The forecast-ready feature table is reproducible and every row is traceable to its cell, prediction time and feature values.
+8. Feature availability, temporal cutoffs, spatial alignment, coverage and missingness have been audited.
+9. EDA demonstrates feature distributions, spatial patterns, coverage, missingness, redundancy and important limitations.
+10. The team can explain which features are approved for operational use, conditional, retrospective-only or excluded before beginning model development.
 
 **Do not treat a populated CSV as proof that the phase is complete.** The dataset is defensible only when the target labels, predictor timing, provenance and validation strategy stand up to scrutiny.
 
@@ -415,6 +431,4 @@ Phase 3 is complete only when all of the following are true:
 
 ## 10. Recommended first action when resuming Phase 3
 
-Start with **Task 1: prediction unit and grid specification**, but do not generate a final modelling grid yet. First compare the candidate 100 m and 250 m cell sizes against the actual geometry/resolution of the 2012 and 2018 target evidence and the usable coverage of the predictor layers. Then record the decision in `docs/MODEL_DESIGN.md`.
-
-Immediately after Task 1, move to the target-feasibility check in Task 2. This is an early critical gate: the present evidence may not support a true rolling 72-hour supervised target. Resolve that before spending time engineering a large feature table.
+Continue with **Task 7: define the forecast-time sample and feature schema**. Freeze the exact 72-hour point-in-time target and the three required timestamps, then use that schema as the contract for Tasks 8 and 9. The current target evidence limitations must remain explicit; do not delay feature engineering by repeating completed source acquisition or inventing labels. The later Model Development and Evaluation phase will handle train/validation/test splits and model experiments.
