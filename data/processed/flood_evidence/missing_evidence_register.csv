@@ -4,8 +4,8 @@ Sentinel-1 band descriptions,Sentinel-1 2018 samples,Unknown,Inspect original pr
 CHIRPS rainfall units,CHIRPS September 2018,Unverified,Verify product documentation,Rainfall values cannot yet be interpreted confidently
 CHIRPS monthly aggregation,CHIRPS September 2018,Unverified,Verify temporal aggregation,Monthly rainfall interpretation remains provisional
 2018 flood onset and end dates,EMSR314 event,Unknown,Find independent event documentation,Exact event duration cannot be established
-GloFAS product version,GloFAS 2015-2020,Unverified,Recover original product documentation,Product provenance incomplete
-GloFAS download URL,GloFAS 2015-2020,Not recorded,Recover original download or API reference,Source traceability incomplete
+GloFAS product version,GloFAS 2015-2020,Partially documented,Keep request-side v4.0 configuration distinct from GRIB metadata; obtain per-file CDS receipts if independent release confirmation is required,"The request specifies version_4_0, but audited GRIB fields do not independently identify the GloFAS release"
+GloFAS download URL,GloFAS 2015-2020,Not recorded,Recover original per-file CDS retrieval receipt or download record; the official product catalogue URL is recorded separately,The original retrieval record for each local archive is not retained
 River gauge observations,Lokoja flood event,Not identified,Search for verified gauge observations,No independent observed discharge comparison
 EMSR314 licence,EMSR314 vector package,Not verified,Check official Copernicus terms,Redistribution conditions unknown
 Leeds dataset licence,Leeds DFO dataset,Not verified,Check official repository terms,Redistribution conditions unknown

@@ -83,7 +83,7 @@ records = {
         "LOKOJA_FLOOD_2018",
         "Event-period hydrological evidence",
         "2018-09-02 to 2018-10-01 by validity date",
-        "Temporal coverage verified; product version unresolved"
+        "Temporal coverage verified; v4.0 retrieval configuration documented; GRIB release not independently identified"
     ),
     "Leeds_Aggregated_Lokoja": (
         "LOKOJA_FLOOD_2012_VALIDATION",

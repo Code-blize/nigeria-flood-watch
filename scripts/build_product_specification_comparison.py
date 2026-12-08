@@ -27,14 +27,14 @@ specs = {
         "Six annual files; 365/366 daily messages per year; avg_dis; "
         "m3/s; 0-24h average; 42 grid points",
         "Broadly consistent",
-        "Exact GloFAS version and original product variant unresolved",
+        "The acquisition scripts specify system_version=version_4_0, LISFLOOD, consolidated, time_mean and avg_dis. The GRIB audit records GRIB2/product metadata but no explicit GloFAS release label. The 2015-2020 script may reuse existing ZIPs, so per-file request receipts are not retained.",
         "https://confluence.ecmwf.int/pages/viewpage.action?pageId=400501522"
     ),
     "GloFAS_September_2018": (
         "Daily modelled river discharge; approximately 0.05 degree grid",
         "30 messages; avg_dis; m3/s; 0-24h average; 42 grid points",
         "Partially consistent",
-        "Verify first and last dates and compare records with annual 2018 archive",
+        "The 30 records match the annual 2018 archive and have validity dates 2018-09-02 to 2018-10-01, not calendar September. The request specifies v4.0, but audited GRIB fields do not independently identify a GloFAS release label.",
         "https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical"
     ),
     "CHIRPS_September_2018": (

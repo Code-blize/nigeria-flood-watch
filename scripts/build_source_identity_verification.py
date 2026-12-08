@@ -82,16 +82,16 @@ records = {
     "GloFAS_2015_2020": (
         "Copernicus Emergency Management Service; EWDS hosted by ECMWF",
         "GloFAS Historical - River discharge and related data",
-        "Product family verified; exact version unresolved",
+        "Product family verified; v4.0 retrieval configuration documented; GRIB release not independently identified",
         "https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical",
-        "LISFLOOD and ERA5-forced historical hydrological product; local archive version and product type still require confirmation"
+        "EWDS request configuration: dataset=cems-glofas-historical; system_version=version_4_0; hydrological_model=lisflood; product_type=consolidated; timespan=time_mean; variable=average_river_discharge_in_the_last_24_hours. The independent GRIB audit records edition=2, centre=ecmf, subCentre=0, class=gf, stream=rfsd, type=sfo, expver=0001, dataType=sfo, generatingProcessIdentifier=41, productDefinitionTemplateNumber=72, localDefinitionNumber=44, experimentVersionNumber=0001, shortName=avg_dis, and units=m**3 s**-1. The audited GRIB keys do not contain an explicit GloFAS release label such as v4.0. expver=0001 and experimentVersionNumber=0001 must not be interpreted as the GloFAS release. The 2015-2020 acquisition script reuses an existing valid ZIP without submitting a new CDS request. Its request block documents the settings used for a fresh retrieval, but is not a per-file retrieval receipt for ZIPs already present. No per-file CDS request receipt is retained."
     ),
     "GloFAS_September_2018": (
         "Copernicus Emergency Management Service; EWDS hosted by ECMWF",
         "GloFAS Historical - September 2018 discharge archive",
-        "Product family verified; archive identity unresolved",
+        "Product family verified; v4.0 retrieval configuration documented; GRIB release not independently identified",
         "https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical",
-        "Exact version, product type and archive temporal coverage still require inspection"
+        "The September request script specifies system_version=version_4_0, LISFLOOD, consolidated and time_mean. The 30 records match the annual 2018 archive and have validity dates 2018-09-02 to 2018-10-01. The audited GRIB fields do not expose an explicit GloFAS release label."
     ),
     "CHIRPS_September_2018": (
         "Climate Hazards Center, University of California, Santa Barbara",

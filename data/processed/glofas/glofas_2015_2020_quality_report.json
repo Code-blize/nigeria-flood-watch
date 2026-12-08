@@ -1,5 +1,5 @@
 {
-    "dataset": "GloFAS historical v4.0",
+    "dataset": "GloFAS historical",
     "variable": "avg_dis",
     "units": "m3/s",
     "period": "2015-01-01 to 2020-12-31",
@@ -67,5 +67,41 @@
         "cell_25": 0,
         "cell_32": 0
     },
-    "status": "PASS"
+    "status": "PASS",
+    "retrieval_request_configuration": {
+        "dataset_short_name": "cems-glofas-historical",
+        "system_version_requested": "version_4_0",
+        "hydrological_model": "lisflood",
+        "product_type": "consolidated",
+        "timespan": "time_mean",
+        "variable": "average_river_discharge_in_the_last_24_hours",
+        "data_format": "grib",
+        "download_format": "zip",
+        "evidence_file": "scripts/acquire_glofas_2015_2020.py"
+    },
+    "grib_version_interpretation": {
+        "independent_audit_file": "data/processed/flood_evidence/product_version_grib_metadata.csv",
+        "observed_grib_fields": {
+            "edition": 2,
+            "centre": "ecmf",
+            "subCentre": 0,
+            "class": "gf",
+            "stream": "rfsd",
+            "type": "sfo",
+            "expver": "0001",
+            "dataType": "sfo",
+            "generatingProcessIdentifier": 41,
+            "productDefinitionTemplateNumber": 72,
+            "localDefinitionNumber": 44,
+            "experimentVersionNumber": "0001",
+            "productionStatusOfProcessedData": 0,
+            "typeOfProcessedData": "an",
+            "shortName": "avg_dis",
+            "name": "Time-mean discharge from rivers or streams",
+            "units": "m**3 s**-1"
+        },
+        "explicit_glofas_release_label_found_in_audited_keys": false,
+        "interpretation": "The audited GRIB fields do not independently identify the GloFAS system release. expver=0001 and experimentVersionNumber=0001 are GRIB experiment-version metadata, not the GloFAS release version."
+    },
+    "retrieval_provenance_qualification": "The 2015-2020 acquisition script reuses an existing valid ZIP without submitting a new CDS request. Its request block documents the settings used for a fresh retrieval, but is not a per-file retrieval receipt for ZIPs already present. No per-file CDS request receipt is retained."
 }

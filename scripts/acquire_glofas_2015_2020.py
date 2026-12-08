@@ -328,7 +328,16 @@ report_path = (
 )
 
 report = {
-    "dataset": "GloFAS historical v4.0",
+    "dataset": "GloFAS historical",
+    "retrieval_request_configuration": {
+        "dataset_short_name": "cems-glofas-historical",
+        "system_version_requested": "version_4_0",
+        "hydrological_model": "lisflood",
+        "product_type": "consolidated",
+        "timespan": "time_mean",
+        "variable": "average_river_discharge_in_the_last_24_hours"
+    },
+    "grib_release_note": "The independent GRIB audit does not expose an explicit GloFAS release label.",
     "variable": "avg_dis",
     "units": "m3/s",
     "period": f"{START_YEAR}-01-01 to {END_YEAR}-12-31",

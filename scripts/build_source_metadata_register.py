@@ -57,23 +57,23 @@ verified = {
     },
     "GloFAS_2015_2020": {
         "provider": "Copernicus Emergency Management Service",
-        "product": "GloFAS river discharge GRIB archives",
-        "version": "Unknown",
+        "product": "GloFAS historical river discharge GRIB archives",
+        "version": "Requested system_version=version_4_0 (retrieval configuration; not independently confirmed by a GloFAS release field in the GRIB)",
         "acquisition_date": "Not applicable; modelled daily discharge",
         "event_date": "Includes 2018",
         "temporal_coverage": "2015-01-01 to 2020-12-31; 2192 daily records across six annual archives",
         "license": "Not verified",
-        "notes": "avg_dis; m3/s; 0-24 hour mean; 42 grid points; no missing calendar days in annual archive checks"
+        "notes": "avg_dis; m3/s; 0-24 hour mean; 42 grid points; no missing calendar days in annual archive checks. Request configuration specifies v4.0; audited GRIB fields do not independently identify the GloFAS release. Existing ZIPs may be reused without a new request."
     },
     "GloFAS_September_2018": {
         "provider": "Copernicus Emergency Management Service",
-        "product": "GloFAS GRIB September 2018 archive",
-        "version": "Unknown",
+        "product": "GloFAS historical consolidated river discharge GRIB archive",
+        "version": "Requested system_version=version_4_0 (retrieval configuration; not independently confirmed by a GloFAS release field in the GRIB)",
         "acquisition_date": "Not applicable; modelled daily discharge",
         "event_date": "September 2018",
-        "temporal_coverage": "Archive exists; exact dates and record count not yet verified",
+        "temporal_coverage": "30 daily records; validity dates 2018-09-02 to 2018-10-01; records match corresponding annual 2018 archive records",
         "license": "Not verified",
-        "notes": "Do not assume its contents are identical to the annual 2018 archive"
+        "notes": "The September request specifies v4.0, LISFLOOD, consolidated and time_mean; audited GRIB fields do not independently identify the GloFAS release. The 30 records match the annual 2018 archive."
     },
     "Leeds_DFO_Lokoja": {
         "provider": "University of Leeds; flood observation source attributed to DFO",

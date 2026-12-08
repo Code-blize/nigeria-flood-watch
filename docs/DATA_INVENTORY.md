@@ -393,8 +393,10 @@ Completeness and positional accuracy vary spatially. The extract date and query 
 | Historical coverage | From 1979 to near real time, version-dependent |
 | Access | Copernicus Climate Data Store |
 | Source | https://ewds.climate.copernicus.eu/datasets/cems-glofas-historical |
-| Repository sample | No downloaded file currently listed |
-| Acquisition status | Access and Lokoja-relevant grid-cell assessment outstanding |
+| Local archive | 2015–2020 annual historical GRIB archives (2,192 daily records) and a September 2018 subset (30 records) |
+| Retrieval configuration | `cems-glofas-historical`; `system_version=version_4_0`; LISFLOOD; consolidated; `time_mean`; average river discharge in the last 24 hours |
+| GRIB metadata audit | GRIB2; centre `ecmf`; class `gf`; stream `rfsd`; type `sfo`; `expver=0001`; `experimentVersionNumber=0001`; `avg_dis`; m³/s; no explicit GloFAS release label in audited keys |
+| Acquisition status | Historical archive QA and seven candidate-cell spatial context completed; forecast-vintage availability remains under assessment |
 
 **Intended application**
 
@@ -405,10 +407,10 @@ Completeness and positional accuracy vary spatially. The extract date and query 
 
 **Limitations and pending checks**
 
-- Confirm the current historical and forecast product versions.
-- Identify grid cells and river reaches relevant to the two candidate upstream branches.
-- Check the relationship between GloFAS grid cells and local river topology.
-- Verify forecast issue time, valid time and lead time.
+- The historical acquisition scripts request `version_4_0`; the independent GRIB audit does not expose an explicit GloFAS release label. See `data/processed/glofas/glofas_provenance_reconciliation.md`.
+- Continue validating the hydrological relationship between the seven candidate cells, local river reaches and upstream catchments; point proximity/intersection alone is not proof of connectivity.
+- Assess forecast and reforecast product versions separately from the historical archive.
+- Verify forecast issue time, valid time and lead time, and establish whether the required forecast vintage was available at each prediction time.
 - Confirm access to archived forecast vintages before claiming retrospective 72-hour forecast validation.
 
 ### 4.2 NIHSA — Nigerian Hydrological Services Agency
@@ -508,7 +510,7 @@ The following status reflects the current repository inventory on 13 November 20
 | CHIRPS v3 | No sample listed | Previous exploration only | Confirm product and export sample |
 | SRTM | No raster listed | Previous exploration only | Export sample and perform raster QA |
 | OSM | No extract listed | Previous exploration only | Acquire dated local extract |
-| GloFAS | No sample listed | Not completed | Verify access, variables and grid cells |
+| GloFAS | Yes — annual 2015–2020 and September 2018 GRIB archives | Date continuity checks passed; GRIB headers audited; seven candidate cells assessed | Preserve request/GRIB provenance distinction; assess forecast-vintage availability |
 | NIHSA | No observations listed | Not completed | Request data availability |
 | NIWA | No observations listed | Not completed | Verify relevant data availability |
 | UNOSAT | No separate file listed | Source investigation | Acquire relevant products and metadata |

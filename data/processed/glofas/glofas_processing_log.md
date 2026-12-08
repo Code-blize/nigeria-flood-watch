@@ -3,7 +3,7 @@ cat > data/processed/glofas/glofas_processing_log.md <<'EOF'
 
 **Workflow date:** 2026-11-27  
 **Study area:** Lokoja, Kogi State, Nigeria  
-**Status:** Initial single-file inspection and candidate-cell preparation completed; historical-series validation and river-network association remain unresolved.
+**Status:** The 2015–2020 historical series and seven-cell upstream-area context have been validated. Retrieval configuration is documented as v4.0 request metadata; the GRIB files do not independently identify the GloFAS release. Forecast-vintage availability and river-specific hydrological connectivity remain unresolved.
 
 ## 1. Sources and inventory
 
@@ -11,7 +11,7 @@ cat > data/processed/glofas/glofas_processing_log.md <<'EOF'
 - AOI shapefile: `data/raw/lokoja_lga_extracted/lokoja_lga_utm32n.shp`
 - Hydrography line layer: `data/raw/EMSR314_02_extracted/EMSR314_02LOKOJA_DEL_v1_hydrography_l.shp`
 - Repository inventory showed GloFAS ZIP archives organized for 2015–2020 under `data/raw/glofas/multiyear/`, plus September 2018 archives in `data/raw/glofas/`.
-- The extracted GRIB file was inspected directly. The exact GloFAS product/version and original download/source location were not established from the inspected metadata.
+- The acquisition scripts configure the historical request with `system_version=version_4_0`, `hydrological_model=lisflood`, `product_type=consolidated`, `timespan=time_mean` and daily average river discharge. The independent GRIB audit records GRIB2 fields (including `class=gf`, `stream=rfsd`, `type=sfo`, `expver=0001`, `experimentVersionNumber=0001`, `shortName=avg_dis` and units) but no explicit GloFAS release label. The v4.0 designation is request-side provenance, not a version independently read from the GRIB.
 
 ## 2. GRIB structure and metadata
 
@@ -115,7 +115,7 @@ The provenance file records source paths, SHA-256 checksums, GRIB metadata, and 
 ## 8. Exceptions, limitations, and decisions
 
 1. The inspected GRIB file has one message, so historical time-series checks cannot be completed from it.
-2. Exact GloFAS product/version and original download/source location remain to be documented.
+2. The v4.0 request configuration is documented. The audited GRIB fields do not independently expose a GloFAS release label. The 2015-2020 acquisition script reuses existing valid ZIPs without issuing a new request, and per-file CDS request receipts/original download URLs are not retained.
 3. Quality-control/quality keys were unavailable; no independent quality flags were verified.
 4. Candidate selection uses grid-point centers, not complete grid-cell footprints.
 5. Distance to mapped hydrography does not establish that a cell is on the Niger or Benue or is hydrologically connected to either.
@@ -126,5 +126,5 @@ The provenance file records source paths, SHA-256 checksums, GRIB metadata, and 
 
 - **Completed for the inspected file:** GRIB structure and units, value summary, candidate point-center selection, AOI point check, and creation of traceable working outputs.
 - **Partially completed:** spatial alignment and single-message time validation.
-- **Still required:** identify and document the exact GloFAS product/version/source; inspect the multiyear archives and validate the complete historical series; establish river-specific association using suitable hydrography attributes or a documented network method.
+- **Still required:** obtain per-file CDS retrieval receipts or original download records if independent confirmation of the historical archive request is required; investigate archived forecast vintages; establish river-specific association using suitable hydrography attributes or a documented network method.
 EOF

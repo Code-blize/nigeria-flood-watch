@@ -170,8 +170,13 @@ register.
 2.  Sentinel-1 acquisition date, file lineage and relationship between
     original and recovered rasters are unverified.
 3.  CHIRPS original daily product variant remains unverified.
-4.  GloFAS exact product release/version remains unresolved; the
-    September archive is not a complete calendar-month subset.
+4.  GloFAS retrieval scripts specify `system_version=version_4_0`,
+    LISFLOOD, consolidated and `time_mean`. The independent GRIB audit
+    records GRIB2/product metadata but no explicit GloFAS release label;
+    v4.0 is request-side provenance, not GRIB-confirmed release identity.
+    The 2015-2020 script may reuse pre-existing ZIPs, and no per-file CDS
+    request receipts are retained. The September archive spans validity
+    dates 2018-09-02 to 2018-10-01, not calendar September.
 5.  Leeds DFO individual pixel dates are unavailable; zero values may
     represent dry or unobserved pixels.
 6.  OSM extraction date and completeness are unknown.
