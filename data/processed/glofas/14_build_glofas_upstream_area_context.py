@@ -24,7 +24,23 @@ import sys
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parents[2]
+def find_repository_root(script_path: Path) -> Path:
+    """Find the project root by its docs/ and data/ directories.
+
+    This works whether the script is stored in scripts/phase3/ or was
+    accidentally placed deeper under data/.
+    """
+    for candidate in (script_path.resolve().parent, *script_path.resolve().parents):
+        if (candidate / "docs").is_dir() and (candidate / "data").is_dir():
+            return candidate
+    raise RuntimeError(
+        "Could not locate the repository root. Expected a parent directory "
+        "containing both 'docs' and 'data'. Save this script inside the "
+        "nigeria-flood-watch repository and rerun it."
+    )
+
+
+ROOT = find_repository_root(Path(__file__))
 SPATIAL_INVENTORY = (
     ROOT / "data/processed/spatial_verification/"
     "lokoja_spatial_verification_inventory.csv"
