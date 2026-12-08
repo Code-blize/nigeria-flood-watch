@@ -2,7 +2,7 @@
 
 **Project:** NigeriaFloodWatch  
 **Pilot:** Lokoja, Kogi State, Nigeria  
-**Status:** Draft — Phase 3, Task 7  
+**Status:** Frozen — Phase 3, Task 7 target definition; evidence/label feasibility remains provisional  
 **Controlling feature/sample schema:** [FEATURE_SCHEMA.md](FEATURE_SCHEMA.md)
 
 ## 1. Primary target
