@@ -225,99 +225,60 @@ Actions:
 
 **Pass condition:** every proposed GloFAS feature is classified as operationally available predictor, retrospective-only/contextual variable, or excluded, with evidence for the classification.
 
-### Task 7 — Construct training samples using only information available at each prediction time
+### Task 7 — Define the forecast-time sample and feature schema
+Purpose: Freeze exactly what one record in the forecast-ready dataset represents, which time fields it must contain, and how the target and predictor information are recorded.
 
-**Purpose:** combine the target labels and approved predictors into a reproducible sample table without temporal leakage.
+Actions:
+1. Define one record as one 100 m grid cell at one prediction issue time.
+2. Freeze prediction_time, feature_cutoff_time and forecast_valid_time.
+3. Define forecast_valid_time as exactly 72 hours after prediction_time.
+4. Retain flood_presence_at_72h as the target field, with 1, 0 or unknown.
+5. Define the required identifiers, target evidence fields and feature provenance fields.
+6. Establish separate rules for observed data, forecast products and static features.
+7. Specify how unavailable values and unknown labels are represented.
+8. Document the schema and temporal leakage rules.
+Outputs:
+- Updated docs/TARGET_VARIABLE_SPECIFICATION.md.
+- docs/FEATURE_SCHEMA.md.
+- Updated data/processed/ml/feature_dictionary.csv.
+Pass condition: one sample record has an unambiguous spatial identity, prediction time, feature cutoff, forecast-valid time, target definition and feature provenance requirements.
+Task 8 — Engineer the operational forecast-aligned features
+Purpose: Transform the already acquired and assessed datasets into features aligned with the prediction-time schema.
 
-**Proposed sample schema:**
+Actions:
+1. Prepare the existing static features for the selected 100 m grid.
+2. Prepare time-dependent observed features using only information available by the feature cutoff.
+3. Prepare rainfall forecast features where the relevant forecast product and vintage are validated.
+4. Prepare operational GloFAS discharge forecast features where valid forecast runs are available and pass the time-availability checks.
+5. Calculate rolling rainfall and other derived features using correctly bounded time windows.
+6. Preserve source resolution and spatial identifiers when transferring coarse data to the 100 m grid.
+7. Retain missing values rather than filling them with arbitrary means.
+8. Build a reproducible feature-generation workflow with source and processing lineage.
+Outputs:
+- data/processed/ml/forecast_feature_table.gpkg
+- data/processed/ml/forecast_feature_table.csv
+- data/processed/ml/feature_value_lineage.csv
+- Reproducible feature-generation scripts.
+Pass condition: features are generated reproducibly, their source and time information are traceable, and no value uses information unavailable at its prediction-time cutoff.
+Task 9 — Validate and profile the engineered features
+Purpose: establish that the engineered feature dataset is technically sound, temporally valid and suitable for the next project phase.
 
-| Field | Meaning |
-|---|---|
-| `sample_id` | Stable unique record identifier |
-| `cell_id` | Stable modelling-grid cell identifier |
-| `event_id` | Associated flood event or event window |
-| `prediction_time` | Time at which a prediction is issued |
-| `feature_cutoff_time` | Latest permissible time for predictor data |
-| `target_window_start` / `target_window_end` | Future interval described by the label |
-| `target_flood_72h` | 1, 0 or unknown before eligible-sample filtering |
-| `target_confidence` | Confidence in this cell's label |
-| `target_source_id` | Source evidence supporting the target |
-| `spatial_block_id` | Spatial validation grouping |
-| `temporal_group_id` | Event/time validation grouping |
-| feature columns | Approved static and time-valid dynamic predictors |
+Actions:
+1. Check duplicate sample IDs, duplicate cell/time combinations and invalid records.
+2. Verify feature units, ranges, data types and spatial alignment.
+3. Audit the temporal availability of every dynamic feature.
+4. Measure feature coverage and missingness across the study area and available prediction times.
+5. Identify constant, redundant, suspicious or poorly supported features.
+6. Examine feature distributions and spatial patterns.
+7. Confirm that missing data remain identifiable and have not been silently imputed.
+8. Document features that pass, require revision or are excluded.
+Outputs:
+- data/processed/ml/feature_availability_audit.csv
+- data/processed/ml/feature_quality_report.json
+- reports/phase3/FEATURE_ENGINEERING_REPORT.md
+- Feature-engineering EDA notebook(s).
+Pass condition: the project has a documented, reproducible feature dataset with known coverage, missingness, provenance, limitations and temporal validity.
 
-**Actions:**
-1. Generate stable grid IDs and intersect candidate cells with the validated AOI.
-2. Create the event-time/prediction-time schedule only for dates that the evidence can support.
-3. Join the cell labels to the supporting flood evidence, retaining source IDs and confidence.
-4. Build predictor snapshots with explicit `available_at` timestamps and feature cutoffs.
-5. Enforce `feature_available_time <= feature_cutoff_time` for every dynamic feature.
-6. Do not use target polygons, post-event imagery, future rainfall accumulations, future discharge, or products generated after the prediction time as predictors.
-7. Exclude unknown labels from binary supervised fitting; retain their counts and reasons in a coverage/label audit.
-8. Handle class imbalance only after the label and sample construction are correct. Do not create synthetic negative labels to balance the data.
-9. Write the final table in a geospatially suitable format such as GeoParquet, with a non-spatial table export if useful. Keep feature generation code and configuration under version control.
-10. Record missingness and valid coverage for every feature and sample.
-
-**Outputs:**
-- `data/processed/ml/training_samples.parquet` (or another justified format).
-- `data/processed/ml/sample_label_audit.csv`.
-- `data/processed/ml/feature_availability_audit.csv`.
-- Reproducible sample-construction script/notebook.
-
-**Pass condition:** every row can be traced to a cell, prediction time, target window, evidence source and feature snapshot. No predictor uses information unavailable at the feature cutoff. Unknown labels are not converted into negatives.
-
-### Task 8 — Implement chronological and spatially blocked validation splits
-
-**Purpose:** test performance on later times and geographically separate areas rather than relying on random neighbouring-cell splits.
-
-**Actions:**
-1. Define chronological splits by event/date order. Training data must precede validation and test periods.
-2. Define spatial blocks using a documented block size and grid origin. Choose a block scale that meaningfully separates neighbouring observations and is informed by the study area and spatial dependence; do not randomly split individual cells.
-3. Keep all samples from the same cell/time window and related event observations in the appropriate group to prevent overlap across splits.
-4. Where data volume permits, implement a combined spatial-and-temporal holdout.
-5. Consider leave-one-event-out evaluation only when enough independent events exist.
-6. Fit scalers, imputers, feature selection and any resampling procedure on training data only; apply the fitted transformations to validation/test data without refitting.
-7. Inspect label and feature distributions by split, event, geography and class.
-8. Document limitations if the event catalogue is too small for a meaningful chronological test. Many cells from one event do not equal many independent flood events.
-9. Freeze the split definitions and random seeds/configuration before comparing model algorithms in a later phase.
-
-**Current feasibility warning:** the currently documented 2012 and 2018 evidence consists of a broad-period DFO raster and one dated 2018 post-event delineation. These two records alone may not support a robust independent chronological test of a 72-hour forecast model. The split design must expose this limitation rather than disguise it with a random cell split.
-
-**Outputs:**
-- `data/processed/ml/split_assignments.csv`.
-- `docs/VALIDATION_AND_LEAKAGE_STRATEGY.md`.
-- Split-summary tables/plots in the EDA outputs.
-
-**Pass condition:** train, validation and test assignments are reproducible, spatially/temporally separated as designed, and free of preprocessing leakage. Limitations caused by event scarcity are stated explicitly.
-
-### Task 9 — Build exploratory data analysis notebooks
-
-**Purpose:** understand the constructed dataset, identify data problems and determine whether the target and features are suitable for modelling.
-
-**Recommended notebook sequence:**
-
-1. `notebooks/phase3/01_event_catalogue_and_label_audit.ipynb` — event timeline, confidence, mapped coverage, unknown labels, event counts.
-2. `notebooks/phase3/02_static_feature_eda.ipynb` — elevation, slope, terrain, river distance, coverage and spatial patterns.
-3. `notebooks/phase3/03_dynamic_feature_eda.ipynb` — rainfall accumulation/anomalies, surface observations, discharge timing and missingness.
-4. `notebooks/phase3/04_training_dataset_eda.ipynb` — sample counts, positive/negative/unknown distribution, feature distributions, correlations, class balance and spatial patterns.
-5. `notebooks/phase3/05_validation_split_audit.ipynb` — split dates, spatial blocks, event distribution and leakage checks.
-
-**Actions:**
-1. Report counts at each stage: candidate cells, cells inside the AOI, assessed cells, positive labels, confirmed negatives, unknowns and final eligible samples.
-2. Plot event timelines and source observation dates separately.
-3. Map label coverage and confidence; clearly distinguish unobserved areas from confirmed non-flooded areas.
-4. Inspect feature distributions, units, ranges, outliers, missingness and spatial patterns.
-5. Examine correlations and redundancy, especially among rolling rainfall windows and derived terrain variables.
-6. Compare feature coverage and distributions across events and validation splits.
-7. Audit whether high apparent performance could be driven by event identity, source artefacts, spatial duplication or post-event information.
-8. Save figures and a concise EDA report with findings and unresolved issues.
-
-**Outputs:**
-- Reproducible Phase 3 notebooks.
-- `reports/phase3/` figures and EDA summary.
-- Final updates to the feature dictionary and model design.
-
-**Pass condition:** notebooks run from the documented project environment and inputs; the report explains sample composition, label limitations, predictor quality, coverage and validation feasibility.
 
 ---
 
