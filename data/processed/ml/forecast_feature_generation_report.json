@@ -1,0 +1,170 @@
+{
+  "project": "NigeriaFloodWatch",
+  "task": "Phase 3 Task 8 — operational forecast-aligned features",
+  "generated_at_utc": "2026-12-08T14:25:17.208464+00:00",
+  "event_id": "LOKOJA_FLOOD_2018",
+  "prediction_time_utc": "2018-09-17T05:25:00+00:00",
+  "feature_cutoff_time_utc": "2018-09-17T05:25:00+00:00",
+  "target_valid_time_utc": "2018-09-20T05:25:00+00:00",
+  "prediction_time_status": "HYPOTHETICAL_BACK_CALCULATED_FROM_OBSERVATION_NOT_AN_OBSERVED_ISSUE",
+  "prediction_unit": "one 100 m grid cell × one prediction issue time",
+  "grid": {
+    "path": "data/processed/ml/candidate_grids/grid_100m.gpkg",
+    "crs": "EPSG:32632",
+    "cell_count": 320626,
+    "cell_id_unique": true
+  },
+  "static_features": {
+    "included": [
+      "elevation_mean_m",
+      "elevation_min_m",
+      "slope_mean_deg",
+      "aspect_sin_mean",
+      "aspect_cos_mean",
+      "aspect_circular_mean_deg",
+      "aspect_resultant_length"
+    ],
+    "source_file": "data/processed/ml/features/static/static_grid_features.csv",
+    "source_sha256": "a20e3fcb188f33cf344bba2f9572ae278520f59fbd882dd6156e640969612ff3",
+    "availability_utc": "2014-11-20T23:59:59+00:00",
+    "missing_values_by_feature": {
+      "elevation_mean_m": 0,
+      "elevation_min_m": 0,
+      "slope_mean_deg": 0,
+      "aspect_sin_mean": 3953,
+      "aspect_cos_mean": 3953,
+      "aspect_circular_mean_deg": 3954,
+      "aspect_resultant_length": 3953
+    },
+    "missing_value_policy": "Preserve nulls; no mean/median/zero imputation."
+  },
+  "dynamic_features": {
+    "included": [],
+    "valid_values_by_feature": {
+      "rain_1d_mm": 0,
+      "rain_3d_mm": 0,
+      "rain_7d_mm": 0,
+      "rain_14d_mm": 0,
+      "glofas_discharge_forecast_t72h_ensemble_mean_m3s": 0
+    },
+    "decisions": [
+      {
+        "feature_name": "rain_1d_mm",
+        "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+        "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+      },
+      {
+        "feature_name": "rain_3d_mm",
+        "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+        "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+      },
+      {
+        "feature_name": "rain_7d_mm",
+        "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+        "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+      },
+      {
+        "feature_name": "rain_14d_mm",
+        "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+        "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+      },
+      {
+        "feature_name": "glofas_discharge_forecast_t72h_ensemble_mean_m3s",
+        "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+        "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+      }
+    ],
+    "strict_2018_rule": "No source value is materialised unless its actual available_at is no later than the feature cutoff; rolling windows must be bounded; forecasts must match the target valid time."
+  },
+  "source_assessments": {
+    "chirps_raster_checks": [
+      {
+        "feature_name": "rain_1d_mm",
+        "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_1d_mm_201809_native_8x8.tif",
+        "width": 8,
+        "height": 8,
+        "band_count": 30,
+        "crs": "EPSG:4326",
+        "resolution": [
+          0.050000228714092564,
+          0.050000228714092564
+        ],
+        "sha256": "c031e6211baf075faf8888acd64763dbb8b7af0013b02dbc55cb07103100692b",
+        "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+      },
+      {
+        "feature_name": "rain_3d_mm",
+        "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_3d_mm_201809_native_8x8.tif",
+        "width": 8,
+        "height": 8,
+        "band_count": 30,
+        "crs": "EPSG:4326",
+        "resolution": [
+          0.050000228714092564,
+          0.050000228714092564
+        ],
+        "sha256": "ef93bd2ea191cdc95cca51e78da8b7eb118e618ce546ea4d5d16765eb37a745c",
+        "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+      },
+      {
+        "feature_name": "rain_7d_mm",
+        "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_7d_mm_201809_native_8x8.tif",
+        "width": 8,
+        "height": 8,
+        "band_count": 30,
+        "crs": "EPSG:4326",
+        "resolution": [
+          0.050000228714092564,
+          0.050000228714092564
+        ],
+        "sha256": "7a24fc315121eb1c8026167c2aabc9b6681b6e82c938df4c30b28aa989a212ff",
+        "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+      },
+      {
+        "feature_name": "rain_14d_mm",
+        "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_14d_mm_201809_native_8x8.tif",
+        "width": 8,
+        "height": 8,
+        "band_count": 30,
+        "crs": "EPSG:4326",
+        "resolution": [
+          0.050000228714092564,
+          0.050000228714092564
+        ],
+        "sha256": "14d3544429e74f859d448ab48cc3f54316798470eb6626f684090514cd3809df",
+        "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+      }
+    ],
+    "glofas_product_status": {
+      "HISTORICAL_DISCHARGE_REANALYSIS": "NOT ESTABLISHED for the local archive as an as-issued predictor. The local archive is a later-retained consolidated series with no per-file 2018 publication/ingestion evidence. At a September 2018 issue time, only values already published by that cutoff (consolidated data approximately two months old) could qualify; validate each vintage before use.",
+      "OPERATIONAL_FORECAST": "NO. The operational river-discharge forecast archive begins on 2019-11-05, after the September 2018 event/issue time.",
+      "MEDIUM_RANGE_REFORECAST": "NO as an as-issued September 2018 predictor. The current operational reforecast archive's first available reference date is 2023-03-27; its retrospective coverage of 2003-2022 does not mean those forecast runs were available in 2018. They may be used only in a clearly labelled retrospective hindcast/skill-analysis design."
+    },
+    "chirps_assessment_status": "CHIRPS_V3_DAILY_RNL_RETROSPECTIVE_ONLY_FOR_2018_HINDSIGHT; CHIRPS_V3_DAILY_SAT_PRELIM_CANDIDATE_FOR_POST_2025_OPERATIONS"
+  },
+  "qa": {
+    "output_rows": 320626,
+    "unique_cell_ids": 320626,
+    "duplicate_cell_ids": 0,
+    "geometry_crs": "EPSG:32632",
+    "all_grid_cells_matched_static": true,
+    "no_imputation_performed": true,
+    "temporal_cutoff_enforced": true,
+    "target_horizon_hours": 72
+  },
+  "outputs": {
+    "gpkg": "data/processed/ml/forecast_feature_table.gpkg",
+    "csv": "data/processed/ml/forecast_feature_table.csv",
+    "lineage": "data/processed/ml/feature_value_lineage.csv",
+    "report": "data/processed/ml/forecast_feature_generation_report.json",
+    "dynamic_manifest_template": "data/processed/ml/dynamic_feature_manifest_template.csv"
+  },
+  "limitations": [
+    "The 2018 prediction issue time is hypothetical and back-calculated from the target observation time.",
+    "Current CHIRPS v3 DAILY_RNL rasters are retrospective-only for the 2018 issue and are withheld from model predictors.",
+    "The local GloFAS historical archive does not contain verified as-issued publication timestamps; the operational forecast archive starts after the 2018 issue; no local GloFAS forecast run is validated.",
+    "The 2018 target evidence supports potential positive candidates only; this feature table does not create or infer target labels.",
+    "HydroRIVERS distance is available in the source static table but is withheld from strict 2018 predictors because availability by the issue time is not established.",
+    "Optional dynamic raster sources are sampled at grid-cell centroids using the nearest containing source pixel. This preserves source cell identifiers and does not create fine-scale information from coarse grids."
+  ]
+}
