@@ -122,7 +122,11 @@ def load_feature_snapshot(path: Path) -> tuple[pd.DataFrame, list[str]]:
 
 def parse_utc(series: pd.Series) -> tuple[pd.Series, dict]:
     raw = series.astype("string")
-    parsed = pd.to_datetime(raw, utc=True, errors="coerce")
+    # Pandas 3 may preserve different datetime resolutions (for example,
+    # datetime64[s, UTC] versus datetime64[ns, UTC]) depending on the source
+    # column. Normalize every parsed timestamp to one timezone-aware dtype
+    # before vector comparisons such as cutoff <= prediction_time.
+    parsed = pd.to_datetime(raw, utc=True, errors="coerce").astype("datetime64[ns, UTC]")
     explicit = raw.str.contains(r"(?:Z|[+-]\d{2}:?\d{2})$", case=False, regex=True, na=False)
     return parsed, {
         "parse_failures": int(parsed.isna().sum()),
@@ -545,7 +549,9 @@ def main() -> int:
     # Static-source availability timestamp should precede the prediction cutoff.
     static_availability_check = {"column_present": "static_feature_available_at_utc" in df.columns}
     if "static_feature_available_at_utc" in df.columns:
-        static_avail = pd.to_datetime(df["static_feature_available_at_utc"], utc=True, errors="coerce")
+        static_avail = pd.to_datetime(
+            df["static_feature_available_at_utc"], utc=True, errors="coerce"
+        ).astype("datetime64[ns, UTC]")
         static_availability_check.update({
             "parse_failures": int(static_avail.isna().sum()),
             "after_prediction_rows": int((static_avail > pred).sum()),
