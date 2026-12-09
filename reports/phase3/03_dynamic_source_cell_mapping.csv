@@ -1,0 +1,6 @@
+feature_name,mapping_fields_present,rows_with_source_cell_id,unique_source_cells,rows_with_source_row,rows_with_source_col
+rain_1d_mm,True,0,0,0,0
+rain_3d_mm,True,0,0,0,0
+rain_7d_mm,True,0,0,0,0
+rain_14d_mm,True,0,0,0,0
+glofas_discharge_forecast_t72h_ensemble_mean_m3s,True,0,0,0,0

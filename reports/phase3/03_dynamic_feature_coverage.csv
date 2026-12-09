@@ -1,0 +1,6 @@
+feature_name,rows,valid_values,missing_values,coverage_pct,unique_valid_values,is_constant_when_present,minimum,median,maximum,negative_value_count
+rain_1d_mm,320626,0,320626,0.0,0,,,,,0
+rain_3d_mm,320626,0,320626,0.0,0,,,,,0
+rain_7d_mm,320626,0,320626,0.0,0,,,,,0
+rain_14d_mm,320626,0,320626,0.0,0,,,,,0
+glofas_discharge_forecast_t72h_ensemble_mean_m3s,320626,0,320626,0.0,0,,,,,0

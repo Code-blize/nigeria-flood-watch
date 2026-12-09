@@ -1,0 +1,529 @@
+{
+  "notebook": "03_dynamic_feature_eda.ipynb",
+  "feature_table": "data/processed/ml/forecast_feature_table.csv",
+  "lineage_file": "data/processed/ml/feature_value_lineage.csv",
+  "row_count": 320626,
+  "dynamic_features": [
+    "rain_1d_mm",
+    "rain_3d_mm",
+    "rain_7d_mm",
+    "rain_14d_mm",
+    "glofas_discharge_forecast_t72h_ensemble_mean_m3s"
+  ],
+  "coverage": [
+    {
+      "feature_name": "rain_1d_mm",
+      "rows": 320626,
+      "valid_values": 0,
+      "missing_values": 320626,
+      "coverage_pct": 0.0,
+      "unique_valid_values": 0,
+      "is_constant_when_present": null,
+      "minimum": null,
+      "median": null,
+      "maximum": null,
+      "negative_value_count": 0
+    },
+    {
+      "feature_name": "rain_3d_mm",
+      "rows": 320626,
+      "valid_values": 0,
+      "missing_values": 320626,
+      "coverage_pct": 0.0,
+      "unique_valid_values": 0,
+      "is_constant_when_present": null,
+      "minimum": null,
+      "median": null,
+      "maximum": null,
+      "negative_value_count": 0
+    },
+    {
+      "feature_name": "rain_7d_mm",
+      "rows": 320626,
+      "valid_values": 0,
+      "missing_values": 320626,
+      "coverage_pct": 0.0,
+      "unique_valid_values": 0,
+      "is_constant_when_present": null,
+      "minimum": null,
+      "median": null,
+      "maximum": null,
+      "negative_value_count": 0
+    },
+    {
+      "feature_name": "rain_14d_mm",
+      "rows": 320626,
+      "valid_values": 0,
+      "missing_values": 320626,
+      "coverage_pct": 0.0,
+      "unique_valid_values": 0,
+      "is_constant_when_present": null,
+      "minimum": null,
+      "median": null,
+      "maximum": null,
+      "negative_value_count": 0
+    },
+    {
+      "feature_name": "glofas_discharge_forecast_t72h_ensemble_mean_m3s",
+      "rows": 320626,
+      "valid_values": 0,
+      "missing_values": 320626,
+      "coverage_pct": 0.0,
+      "unique_valid_values": 0,
+      "is_constant_when_present": null,
+      "minimum": null,
+      "median": null,
+      "maximum": null,
+      "negative_value_count": 0
+    }
+  ],
+  "timestamp_audit": [
+    {
+      "timestamp_column": "prediction_time_utc",
+      "present": true,
+      "parse_failures": 0,
+      "explicit_timezone_rows": 320626,
+      "distinct_utc_values": 1,
+      "min_utc": "2018-09-17T05:25:00+00:00",
+      "max_utc": "2018-09-17T05:25:00+00:00"
+    },
+    {
+      "timestamp_column": "feature_cutoff_time_utc",
+      "present": true,
+      "parse_failures": 0,
+      "explicit_timezone_rows": 320626,
+      "distinct_utc_values": 1,
+      "min_utc": "2018-09-17T05:25:00+00:00",
+      "max_utc": "2018-09-17T05:25:00+00:00"
+    },
+    {
+      "timestamp_column": "target_valid_time_utc",
+      "present": true,
+      "parse_failures": 0,
+      "explicit_timezone_rows": 320626,
+      "distinct_utc_values": 1,
+      "min_utc": "2018-09-20T05:25:00+00:00",
+      "max_utc": "2018-09-20T05:25:00+00:00"
+    }
+  ],
+  "horizon_audit": {
+    "cutoff_after_prediction_rows": 0,
+    "forecast_horizon_hours_min": 72.0,
+    "forecast_horizon_hours_max": 72.0,
+    "rows_exactly_72_hours": 320626,
+    "rows_with_unparseable_timestamps": 0
+  },
+  "source_cell_mapping": [
+    {
+      "feature_name": "rain_1d_mm",
+      "mapping_fields_present": true,
+      "rows_with_source_cell_id": 0,
+      "unique_source_cells": 0,
+      "rows_with_source_row": 0,
+      "rows_with_source_col": 0
+    },
+    {
+      "feature_name": "rain_3d_mm",
+      "mapping_fields_present": true,
+      "rows_with_source_cell_id": 0,
+      "unique_source_cells": 0,
+      "rows_with_source_row": 0,
+      "rows_with_source_col": 0
+    },
+    {
+      "feature_name": "rain_7d_mm",
+      "mapping_fields_present": true,
+      "rows_with_source_cell_id": 0,
+      "unique_source_cells": 0,
+      "rows_with_source_row": 0,
+      "rows_with_source_col": 0
+    },
+    {
+      "feature_name": "rain_14d_mm",
+      "mapping_fields_present": true,
+      "rows_with_source_cell_id": 0,
+      "unique_source_cells": 0,
+      "rows_with_source_row": 0,
+      "rows_with_source_col": 0
+    },
+    {
+      "feature_name": "glofas_discharge_forecast_t72h_ensemble_mean_m3s",
+      "mapping_fields_present": true,
+      "rows_with_source_cell_id": 0,
+      "unique_source_cells": 0,
+      "rows_with_source_row": 0,
+      "rows_with_source_col": 0
+    }
+  ],
+  "lineage_record_count": 5,
+  "distribution_plots_created": [],
+  "availability_assessment_files": {
+    "dynamic_feature_availability_2018.csv": {
+      "present": true,
+      "rows": 120,
+      "columns": [
+        "event_id",
+        "prediction_time_utc",
+        "feature_cutoff_time_utc",
+        "feature_name",
+        "window_days",
+        "window_start",
+        "window_end",
+        "band_date",
+        "layer_path",
+        "units",
+        "source_product",
+        "source_grid_crs",
+        "source_grid_resolution_degrees",
+        "valid_source_grid_cells",
+        "total_source_grid_cells",
+        "v3_rnl_strict_2018_as_issued_status",
+        "v2_prelim_candidate_based_on_current_archive_metadata",
+        "v2_latest_current_server_last_modified_utc",
+        "v2_date_of_latest_modified_input",
+        "v2_window_end_strictly_before_issue_date",
+        "v2_metadata_not_after_issue_time",
+        "v2_contains_aug16_20_modified_nov20",
+        "v2_availability_assessment",
+        "availability_evidence_caveat"
+      ]
+    },
+    "glofas_availability_assessment.csv": {
+      "present": true,
+      "rows": 3,
+      "columns": [
+        "assessment_date",
+        "product_class",
+        "dataset_short_name",
+        "hydrological_variable",
+        "product_role",
+        "official_global_temporal_coverage",
+        "local_lokoja_temporal_coverage",
+        "local_repository_status",
+        "temporal_resolution",
+        "spatial_resolution",
+        "ensemble_members",
+        "initialisation_or_reference_schedule_utc",
+        "forecast_lead_time",
+        "update_frequency",
+        "version_and_provenance_status",
+        "as_of_availability_rule",
+        "strict_september_2018_issue_time_eligibility",
+        "72h_target_use_rule",
+        "access_and_evidence_limitations",
+        "local_evidence_files",
+        "official_source_urls"
+      ]
+    },
+    "generation_report": {
+      "project": "NigeriaFloodWatch",
+      "task": "Phase 3 Task 8 \u2014 operational forecast-aligned features",
+      "generated_at_utc": "2026-12-08T14:25:17.208464+00:00",
+      "event_id": "LOKOJA_FLOOD_2018",
+      "prediction_time_utc": "2018-09-17T05:25:00+00:00",
+      "feature_cutoff_time_utc": "2018-09-17T05:25:00+00:00",
+      "target_valid_time_utc": "2018-09-20T05:25:00+00:00",
+      "prediction_time_status": "HYPOTHETICAL_BACK_CALCULATED_FROM_OBSERVATION_NOT_AN_OBSERVED_ISSUE",
+      "prediction_unit": "one 100 m grid cell \u00d7 one prediction issue time",
+      "grid": {
+        "path": "data/processed/ml/candidate_grids/grid_100m.gpkg",
+        "crs": "EPSG:32632",
+        "cell_count": 320626,
+        "cell_id_unique": true
+      },
+      "static_features": {
+        "included": [
+          "elevation_mean_m",
+          "elevation_min_m",
+          "slope_mean_deg",
+          "aspect_sin_mean",
+          "aspect_cos_mean",
+          "aspect_circular_mean_deg",
+          "aspect_resultant_length"
+        ],
+        "source_file": "data/processed/ml/features/static/static_grid_features.csv",
+        "source_sha256": "a20e3fcb188f33cf344bba2f9572ae278520f59fbd882dd6156e640969612ff3",
+        "availability_utc": "2014-11-20T23:59:59+00:00",
+        "missing_values_by_feature": {
+          "elevation_mean_m": 0,
+          "elevation_min_m": 0,
+          "slope_mean_deg": 0,
+          "aspect_sin_mean": 3953,
+          "aspect_cos_mean": 3953,
+          "aspect_circular_mean_deg": 3954,
+          "aspect_resultant_length": 3953
+        },
+        "missing_value_policy": "Preserve nulls; no mean/median/zero imputation."
+      },
+      "dynamic_features": {
+        "included": [],
+        "valid_values_by_feature": {
+          "rain_1d_mm": 0,
+          "rain_3d_mm": 0,
+          "rain_7d_mm": 0,
+          "rain_14d_mm": 0,
+          "glofas_discharge_forecast_t72h_ensemble_mean_m3s": 0
+        },
+        "decisions": [
+          {
+            "feature_name": "rain_1d_mm",
+            "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+            "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+          },
+          {
+            "feature_name": "rain_3d_mm",
+            "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+            "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+          },
+          {
+            "feature_name": "rain_7d_mm",
+            "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+            "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+          },
+          {
+            "feature_name": "rain_14d_mm",
+            "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+            "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+          },
+          {
+            "feature_name": "glofas_discharge_forecast_t72h_ensemble_mean_m3s",
+            "decision": "NOT_MATERIALISED_NO_APPROVED_DYNAMIC_SOURCE_MANIFEST",
+            "reason": "No dated, source-versioned dynamic_feature_manifest.csv was supplied."
+          }
+        ],
+        "strict_2018_rule": "No source value is materialised unless its actual available_at is no later than the feature cutoff; rolling windows must be bounded; forecasts must match the target valid time."
+      },
+      "source_assessments": {
+        "chirps_raster_checks": [
+          {
+            "feature_name": "rain_1d_mm",
+            "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_1d_mm_201809_native_8x8.tif",
+            "width": 8,
+            "height": 8,
+            "band_count": 30,
+            "crs": "EPSG:4326",
+            "resolution": [
+              0.050000228714092564,
+              0.050000228714092564
+            ],
+            "sha256": "c031e6211baf075faf8888acd64763dbb8b7af0013b02dbc55cb07103100692b",
+            "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+          },
+          {
+            "feature_name": "rain_3d_mm",
+            "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_3d_mm_201809_native_8x8.tif",
+            "width": 8,
+            "height": 8,
+            "band_count": 30,
+            "crs": "EPSG:4326",
+            "resolution": [
+              0.050000228714092564,
+              0.050000228714092564
+            ],
+            "sha256": "ef93bd2ea191cdc95cca51e78da8b7eb118e618ce546ea4d5d16765eb37a745c",
+            "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+          },
+          {
+            "feature_name": "rain_7d_mm",
+            "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_7d_mm_201809_native_8x8.tif",
+            "width": 8,
+            "height": 8,
+            "band_count": 30,
+            "crs": "EPSG:4326",
+            "resolution": [
+              0.050000228714092564,
+              0.050000228714092564
+            ],
+            "sha256": "7a24fc315121eb1c8026167c2aabc9b6681b6e82c938df4c30b28aa989a212ff",
+            "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+          },
+          {
+            "feature_name": "rain_14d_mm",
+            "path": "data/processed/ml/features/dynamic/rainfall/chirps_v3_rnl_201809/rain_14d_mm_201809_native_8x8.tif",
+            "width": 8,
+            "height": 8,
+            "band_count": 30,
+            "crs": "EPSG:4326",
+            "resolution": [
+              0.050000228714092564,
+              0.050000228714092564
+            ],
+            "sha256": "14d3544429e74f859d448ab48cc3f54316798470eb6626f684090514cd3809df",
+            "use_decision": "WITHHELD_RETROSPECTIVE_CHIRPS_V3_RNL_FOR_2018"
+          }
+        ],
+        "glofas_product_status": {
+          "HISTORICAL_DISCHARGE_REANALYSIS": "NOT ESTABLISHED for the local archive as an as-issued predictor. The local archive is a later-retained consolidated series with no per-file 2018 publication/ingestion evidence. At a September 2018 issue time, only values already published by that cutoff (consolidated data approximately two months old) could qualify; validate each vintage before use.",
+          "OPERATIONAL_FORECAST": "NO. The operational river-discharge forecast archive begins on 2019-11-05, after the September 2018 event/issue time.",
+          "MEDIUM_RANGE_REFORECAST": "NO as an as-issued September 2018 predictor. The current operational reforecast archive's first available reference date is 2023-03-27; its retrospective coverage of 2003-2022 does not mean those forecast runs were available in 2018. They may be used only in a clearly labelled retrospective hindcast/skill-analysis design."
+        },
+        "chirps_assessment_status": "CHIRPS_V3_DAILY_RNL_RETROSPECTIVE_ONLY_FOR_2018_HINDSIGHT; CHIRPS_V3_DAILY_SAT_PRELIM_CANDIDATE_FOR_POST_2025_OPERATIONS"
+      },
+      "qa": {
+        "output_rows": 320626,
+        "unique_cell_ids": 320626,
+        "duplicate_cell_ids": 0,
+        "geometry_crs": "EPSG:32632",
+        "all_grid_cells_matched_static": true,
+        "no_imputation_performed": true,
+        "temporal_cutoff_enforced": true,
+        "target_horizon_hours": 72
+      },
+      "outputs": {
+        "gpkg": "data/processed/ml/forecast_feature_table.gpkg",
+        "csv": "data/processed/ml/forecast_feature_table.csv",
+        "lineage": "data/processed/ml/feature_value_lineage.csv",
+        "report": "data/processed/ml/forecast_feature_generation_report.json",
+        "dynamic_manifest_template": "data/processed/ml/dynamic_feature_manifest_template.csv"
+      },
+      "limitations": [
+        "The 2018 prediction issue time is hypothetical and back-calculated from the target observation time.",
+        "Current CHIRPS v3 DAILY_RNL rasters are retrospective-only for the 2018 issue and are withheld from model predictors.",
+        "The local GloFAS historical archive does not contain verified as-issued publication timestamps; the operational forecast archive starts after the 2018 issue; no local GloFAS forecast run is validated.",
+        "The 2018 target evidence supports potential positive candidates only; this feature table does not create or infer target labels.",
+        "HydroRIVERS distance is available in the source static table but is withheld from strict 2018 predictors because availability by the issue time is not established.",
+        "Optional dynamic raster sources are sampled at grid-cell centroids using the nearest containing source pixel. This preserves source cell identifiers and does not create fine-scale information from coarse grids."
+      ]
+    },
+    "chirps_assessment": {
+      "report_name": "CHIRPS temporal availability assessment",
+      "project": "NigeriaFloodWatch",
+      "pilot_area": "Lokoja, Kogi State, Nigeria",
+      "assessment_date": "2026-12-05",
+      "purpose": "Determine whether CHIRPS rainfall products could have been available at each historical or operational prediction issue time.",
+      "overall_status": "CHIRPS_V3_DAILY_RNL_RETROSPECTIVE_ONLY_FOR_2018_HINDSIGHT; CHIRPS_V3_DAILY_SAT_PRELIM_CANDIDATE_FOR_POST_2025_OPERATIONS",
+      "key_decision": {
+        "september_2018_historical_forecast_samples": "Do not use the current CHIRPS v3 DAILY_RNL values as operationally available predictors for hypothetical September 2018 issue times. CHIRPS v3 became operational/public in 2025, so its 1981-onward historical series is back-processed rather than an as-issued 2018 data vintage.",
+        "retrospective_analysis": "The existing CHIRPS v3 DAILY_RNL series may be retained for retrospective rainfall context, climatology and explanatory analysis, clearly marked as a later reanalysis product.",
+        "post_2025_operational_use": "For a near-real-time CHIRPS v3 daily input, investigate DAILY_SAT / CHIRPS Prelim. Its values must be assigned the availability time of the corresponding preliminary pentad release, not the daily date label.",
+        "feature_availability_rule": "For every prediction sample, require actual product variant, version/vintage and publication/ingestion time. Enforce available_at <= feature_cutoff_time. Observation date alone is insufficient."
+      },
+      "version_history": {
+        "chirps_v2": {
+          "status_during_september_2018": "Earlier CHIRPS v2 product was operational; CHIRPS v3 was not yet operational.",
+          "preliminary_schedule_documented_by_chc_in_2015": "Pentad preliminary data were available two days after the end of a pentad, with nominal release dates on the 2nd, 7th, 12th, 17th, 22nd and 27th.",
+          "final_daily_schedule_documented_by_chc_in_2015": "Final daily products were calculated after the 15th of the following month.",
+          "project_status": "No as-issued CHIRPS v2 preliminary or final snapshots for September 2018 have been identified in the current repository.",
+          "follow_up": "If CHIRPS is required for 2018 operational hindcasting, investigate whether the historical CHIRPS v2 preliminary pentad vintage can be recovered. Do not substitute current v3 back-processed values or current v2 final values without documenting the vintage."
+        },
+        "chirps_v3": {
+          "public_operational_start": "January 2025 (CHC states v3 was operational from January 2025; USGS FEWS NET states v3 was complete and publicly available by 2024-12-06).",
+          "historical_record": "Back-processed final data extend to 1981, but historical coverage does not imply historical real-time availability.",
+          "relevance_to_2018": "All September 2018 v3 values were produced/released after the 2018 issue dates; they are not evidence of what a forecaster could have accessed in September 2018."
+        }
+      },
+      "product_availability": [
+        {
+          "product": "UCSB-CHC/CHIRPS/V3/DAILY_RNL",
+          "variant": "Daily reanalysis / ERA5-based",
+          "source_component": "ERA5 daily precipitation partitions CHIRPS v3 pentadal totals into daily amounts.",
+          "temporal_basis": "Daily values are disaggregated estimates, not independent daily gauge observations.",
+          "documented_input_lag": "ERA5 has approximately 5-6 day latency.",
+          "preliminary_status": "CHC daily README states that because ERA5 has a 5-6 day lag, preliminary daily CHIRPS is currently produced using IMERG rather than ERA5.",
+          "availability_classification": "RETROSPECTIVE_ONLY_FOR_STRICT_REAL_TIME_FEATURES_UNLESS_AN_ARCHIVED_PRODUCT_VINTAGE_PROVES_OTHERWISE",
+          "project_decision": "Do not use current DAILY_RNL values as 2018 operational predictors. For general feature availability, do not infer available_at from the rainfall date or assume the 5-6 day ERA5 input latency is the exact publication time of the RNL dataset. Record actual product publication/ingestion time where obtainable; otherwise use only as retrospective data."
+        },
+        {
+          "product": "UCSB-CHC/CHIRPS/V3/DAILY_SAT",
+          "variant": "Daily satellite-based / IMERG Late V07",
+          "source_component": "IMERG Late V07 daily precipitation partitions CHIRPS v3 pentadal totals into daily amounts.",
+          "temporal_basis": "Daily values are disaggregated estimates; the date is a consistent date label, not a uniform local observation window.",
+          "preliminary_status": "CHC documents that the faster preliminary daily CHIRPS is currently produced using IMERG. Daily preliminary data are available after their corresponding preliminary pentad data are made.",
+          "preliminary_pentad_schedule": "Two days after pentad end; nominal release dates 2, 7, 12, 17, 22 and 27 of each month.",
+          "availability_classification": "CANDIDATE_OPERATIONAL_DAILY_INPUT_FOR_POST_2025_PREDICTION_TIMES",
+          "project_decision": "For post-2025 operational samples, capture the actual preliminary product vintage and timestamp. Set available_at to the corresponding pentad publication time, not the daily image date. Do not use this as an as-issued 2018 input."
+        },
+        {
+          "product": "CHIRPS V3 Final",
+          "variant": "Final station-blended product",
+          "documented_release": "Monthly, typically during the third week of the following month.",
+          "availability_classification": "RETROSPECTIVE_OR_LAGGED_FINAL_PRODUCT",
+          "project_decision": "Not suitable as a near-real-time antecedent rainfall input for a 72-hour issue time within the same month or before monthly final publication. Can support retrospective analyses and climatology. Preserve publication/vintage date."
+        }
+      ],
+      "temporal_convention": {
+        "daily_label": "CHC states that the date attached to a daily CHIRPS value is a consistent date label assigned during disaggregation. It must not be interpreted as a universal local-day observation interval for every station input.",
+        "rolling_windows": "Calculate windows using the provider's date labels, but set the predictor's available_at to the date/time when all included daily values in that product vintage were actually published. A rolling accumulation's window_end is not its availability time.",
+        "cutoff_rule": "available_at must be less than or equal to prediction_time / feature_cutoff_time. For a preliminary daily SAT value, availability is no earlier than the release of its containing pentad."
+      },
+      "assessment_of_local_september_2018_assets": {
+        "identified_source": "CHIRPS v3 DAILY_RNL",
+        "files": [
+          "data/raw/chirps/chirps_v3_lokoja_2018_09_daily.csv",
+          "data/raw/chirps/chirps_v3_lokoja_2018_09_monthly.tif",
+          "data/raw/chirps/chirps_v3_lokoja_metadata.csv",
+          "data/processed/chirps/accumulations/1day/chirps_v3_lokoja_1day_accumulation_20180920.zip",
+          "data/processed/chirps/accumulations/3day/chirps_v3_lokoja_3day_accumulation_201809.zip",
+          "data/processed/chirps/accumulations/7day/chirps_v3_lokoja_7day_accumulation_201809.zip",
+          "data/processed/chirps/accumulations/14day/chirps_v3_lokoja_14day_accumulation_201809.zip"
+        ],
+        "exact_publication_time_of_local_exports": "Not recorded in the retained metadata or GeoTIFF tags.",
+        "historical_issue_time_eligibility": "NO",
+        "retrospective_use": "YES_WITH_LATER_VINTAGE_DISCLOSURE",
+        "note": "The current assets document product identity and numerical consistency. They do not preserve a 2018 as-issued v3 publication vintage."
+      },
+      "training_feature_decisions": [
+        {
+          "proposed_feature_family": "rain_1d_mm, rain_3d_mm, rain_7d_mm, rain_14d_mm, rain_30d_mm from current DAILY_RNL",
+          "decision": "RETROSPECTIVE_ONLY_FOR_2018; EXCLUDE_FROM_STRICT_2018_OPERATIONAL_HINDCAST_FEATURES",
+          "reason": "CHIRPS v3 was not operational until 2025; the current historical v3 record is back-processed."
+        },
+        {
+          "proposed_feature_family": "CHIRPS v3 DAILY_SAT / preliminary daily rainfall for post-2025 issue times",
+          "decision": "CONDITIONAL_OPERATIONAL_CANDIDATE",
+          "reason": "Preliminary daily estimates follow the pentad release, so a dated product vintage and release timestamp are required."
+        },
+        {
+          "proposed_feature_family": "CHIRPS v3 final rainfall",
+          "decision": "RETROSPECTIVE_OR_LAGGED",
+          "reason": "Final monthly release is typically in the third week of the following month."
+        },
+        {
+          "proposed_feature_family": "2018 as-issued CHIRPS v2 rainfall",
+          "decision": "UNRESOLVED_REQUIRES_SEPARATE_ARCHIVE_RESEARCH",
+          "reason": "CHIRPS v2 was the operational version in 2018, but no as-issued v2 preliminary data vintage is present in this repository."
+        }
+      ],
+      "unresolved_items": [
+        "No CHIRPS v2 September 2018 as-issued preliminary pentad archive has been located in the project.",
+        "No exact publication or ingestion timestamps are stored for the locally retained CHIRPS v3 daily and accumulation rasters.",
+        "The tracked GEE acquisition metadata records the requested time range but not the actual export creation or download timestamps.",
+        "Availability of each CHIRPS v3 DAILY_SAT pentad vintage must be captured from the actual archived file or provider metadata for future operational samples."
+      ],
+      "sources": [
+        {
+          "publisher": "Climate Hazards Center, UC Santa Barbara",
+          "title": "CHIRPS v3 product page",
+          "url": "https://www.chc.ucsb.edu/data/chirps3",
+          "supports": "v3 preliminary and final release cadence; daily RNL and SAT product distinction; date label caveat."
+        },
+        {
+          "publisher": "Climate Hazards Center, UC Santa Barbara",
+          "title": "CHIRPS v3 daily README",
+          "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/daily/readme.txt",
+          "supports": "ERA5-based RNL and IMERG-based SAT disaggregation; ERA5 5-6 day lag; preliminary daily is currently SAT."
+        },
+        {
+          "publisher": "Climate Hazards Center, UC Santa Barbara",
+          "title": "CHIRPS data sets",
+          "url": "https://www.chc.ucsb.edu/data",
+          "supports": "CHIRPS v3 operational from January 2025; CHIRPS v2 continued during transition."
+        },
+        {
+          "publisher": "Climate Hazards Center, UC Santa Barbara",
+          "title": "CHIRPS version 2.0 announcement, 12 February 2015",
+          "url": "https://www.chc.ucsb.edu/news/announcement/313",
+          "supports": "CHIRPS v2 operation and historical preliminary pentad / final daily availability schedule."
+        },
+        {
+          "publisher": "USGS FEWS NET",
+          "title": "CHIRPS 3.0",
+          "url": "https://earlywarning.usgs.gov/fews/product/175/",
+          "supports": "CHIRPS v3 complete and publicly available by 6 December 2024."
+        }
+      ]
+    }
+  },
+  "interpretation": "Dynamic predictor values remain unavailable unless their lineage establishes source availability at or before the feature cutoff. Retrospective source values are not treated as operational predictors.",
+  "imputation_performed": false
+}
