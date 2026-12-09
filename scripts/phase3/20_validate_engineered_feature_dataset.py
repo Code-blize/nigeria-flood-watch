@@ -62,6 +62,7 @@ GLOFAS_FEATURE = "glofas_discharge_forecast_t72h_ensemble_mean_m3s"
 DYNAMIC_FEATURES = RAINFALL_FEATURES + [GLOFAS_FEATURE]
 TIME_COLUMNS = ["prediction_time_utc", "feature_cutoff_time_utc", "target_valid_time_utc"]
 CORE_COLUMNS = ["cell_id", "event_id", *TIME_COLUMNS]
+UTC_NS_DTYPE = pd.DatetimeTZDtype(unit="ns", tz="UTC")
 
 
 def sha256(path: Path) -> str:
@@ -128,7 +129,7 @@ def parse_utc(series: pd.Series) -> tuple[pd.Series, dict]:
         pd.to_datetime(raw, utc=True, errors="coerce"),
         index=series.index,
         name=series.name,
-    ).astype(pd.DatetimeTZDtype(unit="ns", tz="UTC"))
+    ).astype(UTC_NS_DTYPE)
     explicit = raw.str.contains(r"(?:Z|[+-]\d{2}:?\d{2})$", case=False, regex=True, na=False)
     return parsed, {
         "parse_failures": int(parsed.isna().sum()),
@@ -402,7 +403,7 @@ def main() -> int:
             sample_times = pd.Series(
                 pd.to_datetime(sample_df[time_col], utc=True, errors="coerce"),
                 index=sample_df.index,
-            ).astype(pd.DatetimeTZDtype(unit="ns", tz="UTC"))
+            ).astype(UTC_NS_DTYPE)
             sample_identity_audit["unparseable_sample_prediction_times"] = int(sample_times.isna().sum())
             sample_identity_audit["duplicate_sample_cell_time_pairs"] = int(sample_df.assign(_pred=sample_times).duplicated(["cell_id", "_pred"]).sum())
             sample_identity_pass &= sample_identity_audit["unparseable_sample_prediction_times"] == 0 and sample_identity_audit["duplicate_sample_cell_time_pairs"] == 0
@@ -488,6 +489,15 @@ def main() -> int:
     lineage_missing = [c for c in lineage_required if c not in lineage.columns]
     check_record(checks, "lineage_schema_supports_availability_audit", not lineage_missing, "WARNING",
                  "Lineage should expose output feature, available_at and cutoff evidence.", lineage_missing)
+
+    lineage_time_cols = [
+        "available_at_utc",
+        "feature_cutoff_time_utc",
+        "forecast_reference_time_utc",
+        "valid_time_utc",
+        "window_start",
+        "window_end",
+    ]
     temporal_lineage_rows = []
     for _, row in lineage.iterrows():
         record = {k: row.get(k) for k in ["record_type", "feature_name", "output_column", "source_product",
@@ -495,8 +505,7 @@ def main() -> int:
                     "source_crs", "band_date", "window_start", "window_end", "window_days",
                     "forecast_reference_time_utc", "valid_time_utc", "available_at_utc",
                     "feature_cutoff_time_utc", "availability_evidence", "value_status"]}
-        for col in ["available_at_utc", "feature_cutoff_time_utc", "forecast_reference_time_utc", "valid_time_utc",
-                    "window_start", "window_end"]:
+        for col in lineage_time_cols:
             value = row.get(col)
             record[col + "_parsed"] = parse_utc_scalar(value)
         av = record["available_at_utc_parsed"]
@@ -507,6 +516,14 @@ def main() -> int:
         record["forecast_lead_hours"] = float((vt - ref).total_seconds() / 3600) if pd.notna(ref) and pd.notna(vt) else None
         temporal_lineage_rows.append(record)
     temporal_lineage = pd.DataFrame(temporal_lineage_rows)
+    if not temporal_lineage.empty:
+        # Ensure all parsed timestamp columns share datetime64[ns, UTC] even when all-NaT.
+        for col in lineage_time_cols:
+            parsed_col = f"{col}_parsed"
+            if parsed_col in temporal_lineage.columns:
+                temporal_lineage[parsed_col] = pd.to_datetime(
+                    temporal_lineage[parsed_col], utc=True, errors="coerce"
+                ).astype(UTC_NS_DTYPE)
     temporal_lineage.to_csv(REPORTS / "feature_temporal_lineage_audit.csv", index=False)
 
     dynamic_temporal_audit = {
@@ -567,7 +584,7 @@ def main() -> int:
         static_avail = pd.Series(
             pd.to_datetime(df["static_feature_available_at_utc"], utc=True, errors="coerce"),
             index=df.index,
-        ).astype(pd.DatetimeTZDtype(unit="ns", tz="UTC"))
+        ).astype(UTC_NS_DTYPE)
         static_availability_check.update({
             "parse_failures": int(static_avail.isna().sum()),
             "after_prediction_rows": int((static_avail > pred).sum()),
