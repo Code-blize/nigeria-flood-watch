@@ -122,11 +122,13 @@ def load_feature_snapshot(path: Path) -> tuple[pd.DataFrame, list[str]]:
 
 def parse_utc(series: pd.Series) -> tuple[pd.Series, dict]:
     raw = series.astype("string")
-    # Pandas 3 may preserve different datetime resolutions (for example,
-    # datetime64[s, UTC] versus datetime64[ns, UTC]) depending on the source
-    # column. Normalize every parsed timestamp to one timezone-aware dtype
-    # before vector comparisons such as cutoff <= prediction_time.
-    parsed = pd.to_datetime(raw, utc=True, errors="coerce").astype("datetime64[ns, UTC]")
+    # Normalize timezone and unit explicitly. Pandas 3 can infer seconds for
+    # one column and nanoseconds for another, which can break comparisons.
+    parsed = pd.Series(
+        pd.to_datetime(raw, utc=True, errors="coerce"),
+        index=series.index,
+        name=series.name,
+    ).astype(pd.DatetimeTZDtype(unit="ns", tz="UTC"))
     explicit = raw.str.contains(r"(?:Z|[+-]\d{2}:?\d{2})$", case=False, regex=True, na=False)
     return parsed, {
         "parse_failures": int(parsed.isna().sum()),
@@ -134,6 +136,16 @@ def parse_utc(series: pd.Series) -> tuple[pd.Series, dict]:
         "rows": int(len(raw)),
         "distinct_utc_values": int(parsed.nunique(dropna=True)),
     }
+
+
+def parse_utc_scalar(value: Any) -> pd.Timestamp:
+    """Parse one timestamp as timezone-aware UTC at nanosecond resolution."""
+    if value is None or pd.isna(value) or not str(value).strip():
+        return pd.NaT
+    stamp = pd.Timestamp(pd.to_datetime(value, utc=True, errors="coerce"))
+    if pd.isna(stamp):
+        return pd.NaT
+    return stamp.as_unit("ns")
 
 
 def feature_stats(df: pd.DataFrame, features: list[str]) -> list[dict]:
@@ -387,7 +399,10 @@ def main() -> int:
             sample_identity_pass = False
         time_col = "prediction_time_utc" if "prediction_time_utc" in sample_df.columns else "prediction_time" if "prediction_time" in sample_df.columns else None
         if time_col and "cell_id" in sample_df.columns:
-            sample_times = pd.to_datetime(sample_df[time_col], utc=True, errors="coerce")
+            sample_times = pd.Series(
+                pd.to_datetime(sample_df[time_col], utc=True, errors="coerce"),
+                index=sample_df.index,
+            ).astype(pd.DatetimeTZDtype(unit="ns", tz="UTC"))
             sample_identity_audit["unparseable_sample_prediction_times"] = int(sample_times.isna().sum())
             sample_identity_audit["duplicate_sample_cell_time_pairs"] = int(sample_df.assign(_pred=sample_times).duplicated(["cell_id", "_pred"]).sum())
             sample_identity_pass &= sample_identity_audit["unparseable_sample_prediction_times"] == 0 and sample_identity_audit["duplicate_sample_cell_time_pairs"] == 0
@@ -483,7 +498,7 @@ def main() -> int:
         for col in ["available_at_utc", "feature_cutoff_time_utc", "forecast_reference_time_utc", "valid_time_utc",
                     "window_start", "window_end"]:
             value = row.get(col)
-            record[col + "_parsed"] = pd.to_datetime(value, utc=True, errors="coerce") if pd.notna(value) and str(value).strip() else pd.NaT
+            record[col + "_parsed"] = parse_utc_scalar(value)
         av = record["available_at_utc_parsed"]
         co = record["feature_cutoff_time_utc_parsed"]
         record["available_by_cutoff"] = bool(av <= co) if pd.notna(av) and pd.notna(co) else None
@@ -549,9 +564,10 @@ def main() -> int:
     # Static-source availability timestamp should precede the prediction cutoff.
     static_availability_check = {"column_present": "static_feature_available_at_utc" in df.columns}
     if "static_feature_available_at_utc" in df.columns:
-        static_avail = pd.to_datetime(
-            df["static_feature_available_at_utc"], utc=True, errors="coerce"
-        ).astype("datetime64[ns, UTC]")
+        static_avail = pd.Series(
+            pd.to_datetime(df["static_feature_available_at_utc"], utc=True, errors="coerce"),
+            index=df.index,
+        ).astype(pd.DatetimeTZDtype(unit="ns", tz="UTC"))
         static_availability_check.update({
             "parse_failures": int(static_avail.isna().sum()),
             "after_prediction_rows": int((static_avail > pred).sum()),
