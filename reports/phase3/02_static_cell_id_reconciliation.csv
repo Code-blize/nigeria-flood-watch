@@ -1,0 +1,12 @@
+check,count,status
+static_feature_rows,320626,measured
+static_feature_unique_cell_ids,320626,measured
+task7_label_audit_rows,320625,measured
+task7_label_audit_unique_cell_ids,320625,measured
+positive_sample_rows,5009,measured
+positive_sample_unique_cell_ids,5009,measured
+feature_ids_absent_from_label_audit,1,investigate / likely full-grid versus LGA-filter difference
+label_ids_absent_from_feature_table,0,must be zero
+sample_ids_absent_from_label_audit,0,must be zero
+sample_ids_not_labelled_positive,0,must be zero
+positive_label_ids_absent_from_sample_table,0,must be zero

@@ -40,9 +40,9 @@ PATHS = {
     "lga": Path("data/processed/lokoja_lga_boundary.geojson"),
     "event_aoi": Path("data/processed/lokoja_local_analysis_extent.geojson"),
     "flood_polygons": Path(
-        "data/raw/EMSR314_02_extracted/"
-        "EMSR314_02LOKOJA_DEL_v1_observed_event_a.shp"
-    ),
+        "data/processed/ml/derived/"
+        "emsr314_2018_flood_polygons_repaired.gpkg"
+        ),
     "static_features": Path(
         "data/processed/ml/features/static/static_grid_features.csv"
     ),
@@ -322,7 +322,16 @@ def add_event_aoi_coverage(
 
 def load_and_validate_flood_polygons() -> gpd.GeoDataFrame:
     path = absolute(PATHS["flood_polygons"])
-    polygons = gpd.read_file(path)
+
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Repaired flood polygon GeoPackage not found: {path}"
+        )
+
+    polygons = gpd.read_file(
+        path,
+        layer="flood_polygons_repaired",
+    )
     if len(polygons) != 1509:
         raise ValueError(
             f"Expected 1,509 2018 flood polygons; found {len(polygons)}."
