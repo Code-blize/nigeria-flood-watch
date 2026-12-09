@@ -1,0 +1,17 @@
+population,feature_name,valid_n,q1,q3,iqr,lower_tukey_fence,upper_tukey_fence,flagged_count,flagged_pct_of_valid,action
+all_lga_candidate_cells,elevation_mean_m,320625,63.0625,212.77777777777777,149.71527777777777,-161.51041666666666,437.35069444444446,2909.0,0.9072904483430798,flag_only_no_removal_or_transformation
+all_lga_candidate_cells,elevation_min_m,320625,61.0,208.0,147.0,-159.5,428.5,3731.0,1.1636647173489278,flag_only_no_removal_or_transformation
+all_lga_candidate_cells,slope_mean_deg,320625,1.961165691415469,4.074654420216878,2.113488728801409,-1.2090674017866443,7.244887513418991,36152.0,11.275477582846003,flag_only_no_removal_or_transformation
+all_lga_candidate_cells,aspect_sin_mean,316672,-0.3600776004619416,0.5251855208032423,0.8852631212651839,-1.6879722823597176,1.8530802027010183,0.0,0.0,flag_only_no_removal_or_transformation
+all_lga_candidate_cells,aspect_cos_mean,316672,-0.40440064226190786,0.499676919170841,0.9040775614327489,-1.7605169844110313,1.8557932613199644,0.0,0.0,flag_only_no_removal_or_transformation
+all_lga_candidate_cells,aspect_circular_mean_deg,316671,,,,,,,,not_applicable_circular_variable_review_with_circular_statistics
+all_lga_candidate_cells,aspect_resultant_length,316672,0.5749852610077254,0.936589856191731,0.36160459518400556,0.032578368231717,1.4789967489677394,295.0,0.09315632578819726,flag_only_no_removal_or_transformation
+all_lga_candidate_cells,distance_to_hydrorivers_channel_m,320625,527.1353711655181,1888.0124866264816,1360.8771154609635,-1514.1803020259272,3929.328159817927,76.0,0.023703703703703703,flag_only_no_removal_or_transformation
+provisional_positive_candidates,elevation_mean_m,5009,36.888888888888886,42.666666666666664,5.777777777777779,28.222222222222218,51.33333333333333,80.0,1.597125174685566,flag_only_no_removal_or_transformation
+provisional_positive_candidates,elevation_min_m,5009,35.0,41.0,6.0,26.0,50.0,80.0,1.597125174685566,flag_only_no_removal_or_transformation
+provisional_positive_candidates,slope_mean_deg,5009,1.5584643681844075,3.0545970069037542,1.4961326387193468,-0.6857345898946126,5.298795964982775,291.0,5.809542822918747,flag_only_no_removal_or_transformation
+provisional_positive_candidates,aspect_sin_mean,4734,-0.3571315928709329,0.44440574025135027,0.8015373331222831,-1.5594375925543575,1.646711739934775,0.0,0.0,flag_only_no_removal_or_transformation
+provisional_positive_candidates,aspect_cos_mean,4734,-0.33026451835210113,0.3144957784394927,0.6447602967915939,-1.297404963539492,1.2816362236268835,0.0,0.0,flag_only_no_removal_or_transformation
+provisional_positive_candidates,aspect_circular_mean_deg,4733,,,,,,,,not_applicable_circular_variable_review_with_circular_statistics
+provisional_positive_candidates,aspect_resultant_length,4734,0.4264853721448487,0.8363650278245155,0.4098796556796668,-0.1883341113746515,1.4511845113440156,0.0,0.0,flag_only_no_removal_or_transformation
+provisional_positive_candidates,distance_to_hydrorivers_channel_m,5009,295.6484066338578,874.1537855816923,578.5053789478345,-572.109661787894,1741.9118540034442,66.0,1.317628269115592,flag_only_no_removal_or_transformation

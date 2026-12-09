@@ -1,0 +1,36 @@
+{
+  "notebook": "02_static_feature_eda",
+  "analysis_population": "Task 7 LGA-filtered candidate cells",
+  "candidate_cells": 320625,
+  "positive_candidates": 5009,
+  "unknown_labels": 315616,
+  "confirmed_negatives": 0,
+  "strict_2018_static_predictors": [
+    "elevation_mean_m",
+    "elevation_min_m",
+    "slope_mean_deg",
+    "aspect_sin_mean",
+    "aspect_cos_mean",
+    "aspect_circular_mean_deg",
+    "aspect_resultant_length"
+  ],
+  "context_only_excluded_features": [
+    "distance_to_hydrorivers_channel_m"
+  ],
+  "feature_snapshot_ids_not_in_label_audit": [
+    "g100_r00788_c00186"
+  ],
+  "label_audit_ids_not_in_feature_snapshot": [],
+  "checks": {
+    "label_audit_unique_cell_ids": true,
+    "static_lga_rows_equal_label_audit": true,
+    "positive_sample_ids_match_positive_audit_ids": true,
+    "positive_count_is_5009_from_current_task7_run": true,
+    "unknown_count_is_315616_from_current_task7_run": true,
+    "confirmed_negative_count_is_zero": true,
+    "strict_predictor_columns_present": true,
+    "hydrorivers_marked_context_only": true
+  },
+  "binary_supervised_fit_ready": false,
+  "interpretation_warning": "The sample contains provisional positive candidates only; no confirmed negatives exist. Positive-versus-candidate comparisons are descriptive and not predictive validation."
+}
