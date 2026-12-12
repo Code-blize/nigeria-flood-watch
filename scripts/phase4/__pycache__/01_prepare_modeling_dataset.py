@@ -66,8 +66,8 @@ PRIMARY_FEATURES = [
     "aspect_sin_mean",
     "aspect_cos_mean",
 ]
-CONFIRMED_POSITIVE = {"CONFIRMED_POSITIVE", "POSITIVE"}
-CONFIRMED_NEGATIVE = {"CONFIRMED_NEGATIVE", "ASSESSED_NOT_FLOODED", "NEGATIVE"}
+CONFIRMED_POSITIVE = {"CONFIRMED_POSITIVE"}
+CONFIRMED_NEGATIVE = {"CONFIRMED_NEGATIVE", "ASSESSED_NOT_FLOODED"}
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -102,10 +102,12 @@ def readiness_blockers(readiness: dict[str, Any], eligibility: pd.DataFrame) -> 
     labels = readiness.get("labels", {})
     if not bool(labels.get("binary_supervised_fit_ready", False)):
         blockers.append("Task 1 does not certify binary supervised labels as fit-ready.")
+    if int(labels.get("confirmed_positives", 0) or 0) <= 0:
+        blockers.append("There are no confirmed-positive labels; provisional candidates do not satisfy this requirement.")
     if int(labels.get("confirmed_negatives", 0) or 0) <= 0:
-        blockers.append("There are no confirmed-negative labels.")
-    if int(labels.get("provisional_positive_candidates", 0) or 0) <= 0:
-        blockers.append("There are no positive candidates recorded by Task 1.")
+        blockers.append("There are no confirmed assessed-not-flooded labels.")
+    if not bool(readiness.get("event_validation_ready", False)):
+        blockers.append("Task 1 does not certify a sufficient event-independent 72-hour validation population.")
 
     blocking_items = [
         item for item in readiness.get("blocking_issues", [])
@@ -210,7 +212,8 @@ def main() -> int:
 
     print("Task 1 status:", readiness.get("overall_status", "UNKNOWN"))
     labels_summary = readiness.get("labels", {})
-    print("Provisional positives:", f"{int(labels_summary.get('provisional_positive_candidates', 0) or 0):,}")
+    print("Confirmed positives:", f"{int(labels_summary.get('confirmed_positives', 0) or 0):,}")
+    print("Provisional positives (not fit-ready labels):", f"{int(labels_summary.get('provisional_positive_candidates', 0) or 0):,}")
     print("Confirmed negatives:", f"{int(labels_summary.get('confirmed_negatives', 0) or 0):,}")
     print("Unknown labels:", f"{int(labels_summary.get('unknown_labels', 0) or 0):,}")
 

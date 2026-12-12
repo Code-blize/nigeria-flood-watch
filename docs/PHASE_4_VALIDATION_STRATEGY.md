@@ -154,15 +154,29 @@ Task 2 can be marked complete only when all of the following are true:
 7. Missing values remain unaltered in the dataset and no preprocessing statistics are learned outside training data.
 8. The dataset and split assignments can be regenerated from documented inputs and settings.
 
-## 9. Task 1 audit implementation follow-up
+## 9. Task 1 strict readiness gate and required event evidence
 
-A code review of the current `scripts/phase4/01_audit_model_readiness.py` identified a future-readiness issue that does **not** change the current `NOT_READY` conclusion, because the current confirmed-negative count is zero:
+The Task 1 audit and Task 2 preparation gate must use the same strict label definitions:
 
-- The current Task 1 positive-status set includes `PROVISIONAL_POSITIVE_CANDIDATE` when calculating the positive count used by `binary_supervised_fit_ready`.
-- The current `binary_supervised_fit_ready` expression checks for at least one positive and one negative, but does not itself require confirmed-positive labels or an event-independent validation set.
-- The event/2018 timing blockers are currently appended unconditionally, while the eligibility CSV rows are hard-coded to `NOT_READY`.
+- `CONFIRMED_POSITIVE` is the only positive status admitted to the supervised dataset.
+- `CONFIRMED_NEGATIVE` and `ASSESSED_NOT_FLOODED` are the only negative statuses admitted.
+- `PROVISIONAL_POSITIVE_CANDIDATE` is counted separately and never satisfies the confirmed-positive requirement.
+- Unknown, unassessed, zero/no-data and out-of-footprint cells remain excluded from both classes.
 
-Before a future Task 1 run can authoritatively transition to ready, revise that audit so it separately counts confirmed positives, provisional positives and confirmed negatives; requires explicit 72-hour label-ready events with documented issue/observation times; derives event-independent validation readiness from the actual eligible event population; and generates the eligibility register dynamically. The Task 2 script also independently filters to confirmed labels and requires at least three events with class support, so provisional positives cannot enter its supervised dataset.
+For an event to count toward exact 72-hour event-held-out readiness, its event-catalogue record must include and pass all of the following:
+
+1. `target_72h_suitability` equals `READY_FOR_EXACT_72H_LABELS` after evidence review.
+2. `prediction_issue_time_utc` is an exact documented issue time, with `prediction_issue_time_provenance` identifying an observed, documented, operational or official source. A reconstructed timestamp is not sufficient.
+3. `observation_time_utc` is exact and equals `prediction_issue_time_utc` plus 72 hours.
+4. `assessed_not_flooded_mask_path` resolves to an existing mask file.
+5. `assessed_mask_observation_time_utc` equals `observation_time_utc`.
+6. The event has at least one confirmed positive and one confirmed assessed-not-flooded label in the label audit.
+
+The Task 1 gate requires at least three separately eligible events with both classes, as the minimum needed to allocate event groups across train, validation and test. This is a minimum structural requirement, not a claim that three events are necessarily sufficient for strong scientific generalisation.
+
+The earlier Task 1 implementation conflated provisional and confirmed positive statuses, did not derive event-held-out readiness from event-level evidence, and hard-coded parts of the eligibility register. The corrected audit separates these classes and derives the readiness decision and eligibility register from the evidence checks above. Task 2 repeats the confirmed-class checks independently before reading or writing modelling outputs.
+
+For the present evidence inventory, these structured event fields are not yet populated and the label audit contains no confirmed classes. The expected decision therefore remains `NOT_READY_FOR_SUPERVISED_72H_TRAINING`; this correction makes the gate reliable for future evidence updates rather than weakening it.
 
 ## 10. Outputs
 
