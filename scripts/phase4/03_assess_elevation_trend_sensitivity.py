@@ -94,8 +94,18 @@ def trend_design(row: np.ndarray, col: np.ndarray, degree: int):
     raise ValueError("Only linear (1) and quadratic (2) trend models are supported.")
 
 
-def fit_trend(values: np.ndarray, row_idx: np.ndarray, col_idx: np.ndarray, degree: int):
+def fit_trend(
+    values: np.ndarray,
+    row_idx: np.ndarray,
+    col_idx: np.ndarray,
+    grid_shape: tuple[int, int],
+    degree: int,
+):
+    """Fit a trend to the flat cell table and return residuals on the 2-D grid."""
     valid = np.isfinite(values)
+    if not valid.any():
+        raise ValueError("No valid elevation values are available for trend fitting.")
+
     design, names = trend_design(row_idx[valid], col_idx[valid], degree)
     y = values[valid].astype(np.float64)
     coefficients, _, rank, _ = np.linalg.lstsq(design, y, rcond=None)
@@ -104,8 +114,12 @@ def fit_trend(values: np.ndarray, row_idx: np.ndarray, col_idx: np.ndarray, degr
     ss_res = float(np.sum(residual_values ** 2))
     ss_tot = float(np.sum((y - y.mean()) ** 2))
     r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0 else None
-    residual_grid = np.full(values.shape, np.nan, dtype=np.float64)
-    residual_grid[valid] = residual_values
+
+    # The feature table is one-dimensional (one value per cell). The lag
+    # diagnostic, however, requires a two-dimensional residual grid indexed
+    # by row/column. Place fitted residuals back at their actual grid cells.
+    residual_grid = np.full(grid_shape, np.nan, dtype=np.float64)
+    residual_grid[row_idx[valid], col_idx[valid]] = residual_values
     return residual_grid, {
         "degree": degree,
         "basis_terms": names,
@@ -201,13 +215,19 @@ def main() -> int:
     raw[rr, cc] = values
     row_grid, col_grid = np.indices((nrows, ncols), dtype=np.float64)
 
-    linear_resid, linear_info = fit_trend(values, rr, cc, degree=1)
-    quadratic_resid, quadratic_info = fit_trend(values, rr, cc, degree=2)
+    grid_shape = (nrows, ncols)
+    linear_resid, linear_info = fit_trend(values, rr, cc, grid_shape, degree=1)
+    quadratic_resid, quadratic_info = fit_trend(values, rr, cc, grid_shape, degree=2)
     surfaces = {
         "raw_elevation": raw,
         "linear_plane_residuals": linear_resid,
         "quadratic_trend_residuals": quadratic_resid,
     }
+    for surface_name, surface_grid in surfaces.items():
+        if surface_grid.shape != grid_shape:
+            raise RuntimeError(
+                f"{surface_name} has shape {surface_grid.shape}; expected 2-D grid {grid_shape}."
+            )
 
     records: list[dict[str, Any]] = []
     for surface, grid in surfaces.items():
