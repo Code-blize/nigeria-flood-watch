@@ -1,0 +1,240 @@
+{
+  "project": "NigeriaFloodWatch",
+  "phase": "Phase 4 — Baseline Modelling and Evaluation",
+  "task": "Task 2 — Spatial block-width support analysis",
+  "generated_at_utc": "2026-12-12T07:25:22.098065+00:00",
+  "input": {
+    "path": "data/processed/ml/forecast_feature_table.csv",
+    "sha256": "2563f52cccf9916a7c0338e16c0e33d3ec1da558bb73fe7667dc03eb1ec3f3a8",
+    "rows": 320626,
+    "unique_cell_ids": 320626,
+    "row_index_min": 0,
+    "row_index_max": 1119,
+    "col_index_min": 0,
+    "col_index_max": 745,
+    "grid_shape_rows_cols": [
+      1120,
+      746
+    ]
+  },
+  "method": {
+    "grid_cell_size_m": 100.0,
+    "features": [
+      "elevation_mean_m",
+      "slope_mean_deg",
+      "aspect_sin_mean",
+      "aspect_cos_mean"
+    ],
+    "directions": [
+      "east_west",
+      "north_south",
+      "diagonal_down",
+      "diagonal_up"
+    ],
+    "max_lag_cells": 300,
+    "absolute_pearson_correlation_threshold": 0.1,
+    "persistence_lags": 3,
+    "minimum_valid_pairs": 100,
+    "range_rule": "First lag where abs(Pearson r) is at or below threshold for the specified number of consecutive lag steps, separately for each feature and direction."
+  },
+  "feature_coverage": [
+    {
+      "feature_name": "elevation_mean_m",
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    },
+    {
+      "feature_name": "slope_mean_deg",
+      "valid_cells": 320626,
+      "missing_cells": 0,
+      "coverage_pct": 100.0
+    },
+    {
+      "feature_name": "aspect_sin_mean",
+      "valid_cells": 316673,
+      "missing_cells": 3953,
+      "coverage_pct": 98.76709936187333
+    },
+    {
+      "feature_name": "aspect_cos_mean",
+      "valid_cells": 316673,
+      "missing_cells": 3953,
+      "coverage_pct": 98.76709936187333
+    }
+  ],
+  "range_assessment": {
+    "directional_feature_ranges": [
+      {
+        "feature_name": "elevation_mean_m",
+        "direction": "east_west",
+        "range_lag_cells": null,
+        "range_distance_m": null,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": false
+      },
+      {
+        "feature_name": "elevation_mean_m",
+        "direction": "north_south",
+        "range_lag_cells": 227,
+        "range_distance_m": 22700.0,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "elevation_mean_m",
+        "direction": "diagonal_down",
+        "range_lag_cells": 167,
+        "range_distance_m": 23617.366,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "elevation_mean_m",
+        "direction": "diagonal_up",
+        "range_lag_cells": null,
+        "range_distance_m": null,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": false
+      },
+      {
+        "feature_name": "slope_mean_deg",
+        "direction": "east_west",
+        "range_lag_cells": 61,
+        "range_distance_m": 6100.0,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "slope_mean_deg",
+        "direction": "north_south",
+        "range_lag_cells": 211,
+        "range_distance_m": 21100.0,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "slope_mean_deg",
+        "direction": "diagonal_down",
+        "range_lag_cells": 70,
+        "range_distance_m": 9899.495,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "slope_mean_deg",
+        "direction": "diagonal_up",
+        "range_lag_cells": 41,
+        "range_distance_m": 5798.276,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_sin_mean",
+        "direction": "east_west",
+        "range_lag_cells": 5,
+        "range_distance_m": 500.0,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_sin_mean",
+        "direction": "north_south",
+        "range_lag_cells": 13,
+        "range_distance_m": 1300.0,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_sin_mean",
+        "direction": "diagonal_down",
+        "range_lag_cells": 6,
+        "range_distance_m": 848.528,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_sin_mean",
+        "direction": "diagonal_up",
+        "range_lag_cells": 6,
+        "range_distance_m": 848.528,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_cos_mean",
+        "direction": "east_west",
+        "range_lag_cells": 18,
+        "range_distance_m": 1800.0,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_cos_mean",
+        "direction": "north_south",
+        "range_lag_cells": 6,
+        "range_distance_m": 600.0,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_cos_mean",
+        "direction": "diagonal_down",
+        "range_lag_cells": 7,
+        "range_distance_m": 989.949,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      },
+      {
+        "feature_name": "aspect_cos_mean",
+        "direction": "diagonal_up",
+        "range_lag_cells": 7,
+        "range_distance_m": 989.949,
+        "threshold_abs_r": 0.1,
+        "persistence_lags": 3,
+        "resolved_within_search_range": true
+      }
+    ],
+    "maximum_resolved_range_m": 23617.366,
+    "maximum_resolved_range_cells_equivalent": 236.17366,
+    "all_feature_directions_resolved": false
+  },
+  "candidate_block_widths_cells_for_sensitivity_only": [
+    237,
+    355,
+    473
+  ],
+  "limitations": [
+    "This is a predictor-only spatial autocorrelation diagnostic; it does not use flood labels.",
+    "Terrain-feature ranges do not establish target or model-residual autocorrelation ranges.",
+    "A threshold crossing within the searched lag range is a heuristic diagnostic, not a universally optimal block size.",
+    "If any feature-direction range is unresolved, increase max-lag and review the lag-correlation curves before choosing a block width.",
+    "Final block width must be tested with multiple block-size sensitivities once defensible labels exist.",
+    "Event-held-out and spatial-blocked validation remain separate evaluation tracks."
+  ],
+  "outputs": [
+    "reports/phase4/spatial_autocorrelation_lag_correlations.csv",
+    "data/processed/ml/spatial_block_width_assessment.json",
+    "reports/phase4/SPATIAL_BLOCK_WIDTH_ASSESSMENT.md"
+  ],
+  "software": {
+    "python": "3.14.2",
+    "pandas": "3.1.1",
+    "numpy": "2.5.4"
+  }
+}
