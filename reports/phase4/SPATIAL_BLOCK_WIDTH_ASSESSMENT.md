@@ -1,6 +1,6 @@
 # Phase 4 — Spatial Block-Width Assessment
 
-**Generated (UTC):** 2026-12-12T07:21:05.838483+00:00
+**Generated (UTC):** 2026-12-12T07:25:22.098065+00:00
 **Status:** PRELIMINARY_PREDICTOR_ONLY_DIAGNOSTIC
 
 ## Dataset
@@ -13,7 +13,7 @@
 ## Method
 
 - Primary predictors: elevation_mean_m, slope_mean_deg, aspect_sin_mean, aspect_cos_mean
-- Maximum lag: 100 cells
+- Maximum lag: 300 cells
 - Absolute correlation threshold: 0.1
 - Consecutive lags required below threshold: 3
 - Directions: east-west, north-south and both diagonals.
@@ -21,17 +21,17 @@
 ## Estimated ranges
 
 - All feature-direction ranges resolved: **False**
-- Maximum resolved range: **9899.495 m**
-- Sensitivity widths to review (cells): **[99, 149, 198]**
+- Maximum resolved range: **23617.366 m**
+- Sensitivity widths to review (cells): **[237, 355, 473]**
 
 | Feature | Direction | Range (cells) | Range (m) | Resolved |
 |---|---|---:|---:|---|
 | elevation_mean_m | east_west | n/a | n/a | False |
-| elevation_mean_m | north_south | n/a | n/a | False |
-| elevation_mean_m | diagonal_down | n/a | n/a | False |
+| elevation_mean_m | north_south | 227 | 22700.0 | True |
+| elevation_mean_m | diagonal_down | 167 | 23617.366 | True |
 | elevation_mean_m | diagonal_up | n/a | n/a | False |
 | slope_mean_deg | east_west | 61 | 6100.0 | True |
-| slope_mean_deg | north_south | n/a | n/a | False |
+| slope_mean_deg | north_south | 211 | 21100.0 | True |
 | slope_mean_deg | diagonal_down | 70 | 9899.495 | True |
 | slope_mean_deg | diagonal_up | 41 | 5798.276 | True |
 | aspect_sin_mean | east_west | 5 | 500.0 | True |
