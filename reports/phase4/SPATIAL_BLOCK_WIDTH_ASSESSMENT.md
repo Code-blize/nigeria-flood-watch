@@ -1,6 +1,6 @@
 # Phase 4 — Spatial Block-Width Assessment
 
-**Generated (UTC):** 2026-12-12T07:25:22.098065+00:00
+**Generated (UTC):** 2026-12-12T07:27:36.228252+00:00
 **Status:** PRELIMINARY_PREDICTOR_ONLY_DIAGNOSTIC
 
 ## Dataset
@@ -13,7 +13,7 @@
 ## Method
 
 - Primary predictors: elevation_mean_m, slope_mean_deg, aspect_sin_mean, aspect_cos_mean
-- Maximum lag: 300 cells
+- Maximum lag: 500 cells
 - Absolute correlation threshold: 0.1
 - Consecutive lags required below threshold: 3
 - Directions: east-west, north-south and both diagonals.
@@ -21,12 +21,12 @@
 ## Estimated ranges
 
 - All feature-direction ranges resolved: **False**
-- Maximum resolved range: **23617.366 m**
-- Sensitivity widths to review (cells): **[237, 355, 473]**
+- Maximum resolved range: **49400.0 m**
+- Sensitivity widths to review (cells): **[494, 741, 988]**
 
 | Feature | Direction | Range (cells) | Range (m) | Resolved |
 |---|---|---:|---:|---|
-| elevation_mean_m | east_west | n/a | n/a | False |
+| elevation_mean_m | east_west | 494 | 49400.0 | True |
 | elevation_mean_m | north_south | 227 | 22700.0 | True |
 | elevation_mean_m | diagonal_down | 167 | 23617.366 | True |
 | elevation_mean_m | diagonal_up | n/a | n/a | False |
