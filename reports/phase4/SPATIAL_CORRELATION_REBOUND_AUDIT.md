@@ -1,6 +1,6 @@
 # Spatial Correlation Rebound Audit
 
-**Generated (UTC):** 2026-12-12T07:50:06.056422+00:00
+**Generated (UTC):** 2026-12-12T07:57:46.935370+00:00
 **Status:** DIAGNOSTIC_ONLY_NO_BLOCK_WIDTH_APPROVAL
 
 ## Purpose
@@ -19,7 +19,8 @@ Audit the first-crossing rule for late-lag correlation rebounds. A first run of 
 ## Results
 
 - Groups audited: **28**
-- Groups with a late rebound: **24**
+- Groups with a late rebound (status-based): **18**
+- Groups with post-crossing exceedances: **18**
 - Groups with a valid low terminal tail: **8**
 - Groups without a valid low terminal tail: **20**
 

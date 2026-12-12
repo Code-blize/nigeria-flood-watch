@@ -198,6 +198,29 @@ def main() -> int:
     raw_max_lag = int(raw["lag_cells"].max()) if len(raw) else None
     trend_max_lag = int(trend["lag_cells"].max()) if len(trend) else None
     status_counts = result["status"].value_counts().to_dict()
+    rebound_statuses = {
+        "REBOUND_AND_UNRESOLVED_AT_SEARCH_BOUNDARY",
+        "REBOUND_THEN_LOW_TERMINAL_TAIL",
+    }
+    rebound_by_status = int(result["status"].isin(rebound_statuses).sum())
+    post_crossing_counts = pd.to_numeric(
+        result["lags_above_threshold_after_first_crossing"], errors="coerce"
+    ).fillna(0)
+    rebound_by_exceedance = int(post_crossing_counts.gt(0).sum())
+    low_terminal_tail_count = int(result["terminal_tail_all_below_threshold"].astype(bool).sum())
+
+    # These two definitions must agree because a rebound status is assigned
+    # only when at least one valid post-crossing lag exceeds the threshold.
+    if rebound_by_status != rebound_by_exceedance:
+        raise RuntimeError(
+            "Rebound count inconsistency: "
+            f"status-based={rebound_by_status}, "
+            f"post-crossing-exceedance-based={rebound_by_exceedance}. "
+            "Inspect audit_group() classification before publishing outputs."
+        )
+    if int(sum(status_counts.values())) != len(result):
+        raise RuntimeError("Status counts do not sum to the number of audited groups.")
+
     report = {
         "project": "NigeriaFloodWatch",
         "phase": "Phase 4 — Baseline Modelling and Evaluation",
@@ -224,9 +247,11 @@ def main() -> int:
         },
         "groups_audited": int(len(result)),
         "status_counts": {str(k): int(v) for k, v in status_counts.items()},
-        "groups_with_late_rebounds": int(result["status"].astype(str).str.contains("REBOUND").sum()),
-        "groups_with_low_terminal_tail": int(result["terminal_tail_all_below_threshold"].sum()),
-        "groups_unresolved_at_search_boundary": int((~result["terminal_tail_all_below_threshold"]).sum()),
+        "groups_with_late_rebounds": rebound_by_status,
+        "groups_with_post_crossing_exceedances": rebound_by_exceedance,
+        "groups_with_low_terminal_tail": low_terminal_tail_count,
+        "groups_without_valid_low_terminal_tail": int(len(result) - low_terminal_tail_count),
+        "groups_unresolved_at_search_boundary": int(len(result) - low_terminal_tail_count),
         "final_decision": "NO_BLOCK_WIDTH_APPROVED; inspect terminal-tail and rebound results, then consider a variogram or distance-binned residual analysis.",
         "limitations": [
             "Directional lag correlations use changing pairs and may be affected by the irregular AOI footprint and non-stationarity.",
@@ -270,9 +295,10 @@ def main() -> int:
         f"- Elevation surface maximum lag: **{trend_max_lag}**", "",
         "## Results", "",
         f"- Groups audited: **{len(result)}**",
-        f"- Groups with a late rebound: **{report['groups_with_late_rebounds']}**",
+        f"- Groups with a late rebound (status-based): **{report['groups_with_late_rebounds']}**",
+        f"- Groups with post-crossing exceedances: **{report['groups_with_post_crossing_exceedances']}**",
         f"- Groups with a valid low terminal tail: **{report['groups_with_low_terminal_tail']}**",
-        f"- Groups without a valid low terminal tail: **{report['groups_unresolved_at_search_boundary']}**", "",
+        f"- Groups without a valid low terminal tail: **{report['groups_without_valid_low_terminal_tail']}**", "",
         *table_lines, "",
         "## Interpretation", "",
         "A group with a first threshold crossing followed by a later above-threshold correlation is classified as a rebound. The final terminal-tail check requires the last configured number of consecutive lags to have valid pair counts and remain below threshold. This is more conservative than the original first-crossing estimate, but remains a diagnostic heuristic.", "",
@@ -287,9 +313,10 @@ def main() -> int:
     print("\nPHASE 4 TASK 2 — SPATIAL CORRELATION REBOUND AUDIT")
     print("Status: DIAGNOSTIC_ONLY_NO_BLOCK_WIDTH_APPROVAL")
     print("Groups audited:", len(result))
-    print("Groups with late rebounds:", report["groups_with_late_rebounds"])
+    print("Groups with late rebounds (status-based):", report["groups_with_late_rebounds"])
+    print("Groups with post-crossing exceedances:", report["groups_with_post_crossing_exceedances"])
     print("Groups with valid low terminal tails:", report["groups_with_low_terminal_tail"])
-    print("Groups without valid low terminal tails:", report["groups_unresolved_at_search_boundary"])
+    print("Groups without valid low terminal tails:", report["groups_without_valid_low_terminal_tail"])
     print("\nKey results:")
     print(result[display_cols].to_string(index=False))
     print("\nOutputs:")
